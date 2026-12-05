@@ -20,6 +20,9 @@ import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+/**
+ * Client-only events: the Orders button beside Tom's terminals, and the "Craft" tooltip line on craftable items.
+ */
 @Mod.EventBusSubscriber(modid = TomsApplicableEnergies.MOD_ID, value = Dist.CLIENT)
 public final class ClientEvents {
 	private ClientEvents() {}

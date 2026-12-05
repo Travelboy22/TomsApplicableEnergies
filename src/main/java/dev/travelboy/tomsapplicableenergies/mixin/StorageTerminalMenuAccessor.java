@@ -11,6 +11,9 @@ import com.tom.storagemod.tile.StorageTerminalBlockEntity;
 
 import net.minecraft.world.entity.player.Inventory;
 
+/**
+ * Accessor mixin: reads the block entity behind an open Tom's terminal menu, to know which storage it shows.
+ */
 @Mixin(value = StorageTerminalMenu.class, remap = false)
 public interface StorageTerminalMenuAccessor {
 	@Accessor("te")

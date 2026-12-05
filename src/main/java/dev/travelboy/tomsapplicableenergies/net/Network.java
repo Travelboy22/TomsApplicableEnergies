@@ -17,6 +17,9 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
+/**
+ * Forge 1.20.1 networking: the SimpleChannel and the registration of every packet in Payloads.
+ */
 public final class Network {
 	private static final String VERSION = "1";
 	public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(

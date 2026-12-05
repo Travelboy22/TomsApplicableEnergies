@@ -19,6 +19,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
+/**
+ * Server side of the packets: answers craftable lists, plans and order lists for the terminal a player has open, and
+ * places or cancels orders after checking that the player may.
+ */
 public final class ServerHandlers {
 	private ServerHandlers() {}
 

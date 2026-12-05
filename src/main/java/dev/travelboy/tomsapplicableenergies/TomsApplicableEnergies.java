@@ -12,6 +12,10 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
+/**
+ * Mod entry point: registers the configs, packets, the Pattern Provider and the guide book recipe, adds this mod's
+ * own recipe source (Pattern Providers) to the order system, and ticks orders on the server.
+ */
 @Mod(TomsApplicableEnergies.MOD_ID)
 public class TomsApplicableEnergies {
 	public static final String MOD_ID = "tomsapplicableenergies";
