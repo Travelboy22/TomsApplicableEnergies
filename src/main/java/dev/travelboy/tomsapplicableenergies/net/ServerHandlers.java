@@ -29,7 +29,7 @@ public final class ServerHandlers {
 	public static Set<UUID> openTerminalNetworks(ServerPlayer player) {
 		if (!(player.containerMenu instanceof StorageTerminalMenu menu) || !menu.stillValid(player))
 			return null;
-		StorageTerminalBlockEntity te = ((StorageTerminalMenuAccessor) menu).tcc$getTerminal();
+		StorageTerminalBlockEntity te = ((StorageTerminalMenuAccessor) menu).tae$getTerminal();
 		if (te == null || te.getLevel() == null)
 			return null;
 		return TerminalLinks.networksFor(te.getLevel(), te.getBlockPos());

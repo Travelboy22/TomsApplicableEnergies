@@ -96,3 +96,9 @@ tasks.named('processResources', ProcessResources).configure {
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// The API classes alone, for mods that add recipes (Tom's Creative Crafting compiles against this jar)
+tasks.register('apiJar', Jar) {
+    archiveClassifier = 'api'
+    from(sourceSets.main.output) { include 'dev/travelboy/tomsapplicableenergies/api/**' }
+}

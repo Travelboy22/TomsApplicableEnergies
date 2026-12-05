@@ -58,7 +58,7 @@ public final class ClientEvents {
 		Screen screen = Minecraft.getInstance().screen;
 		if (!(screen instanceof TerminalScreenAccess access))
 			return;
-		ItemStack hovered = access.tcc$hoveredStack();
+		ItemStack hovered = access.tae$hoveredStack();
 		if (hovered.isEmpty() || !ItemStack.isSameItemSameComponents(hovered, event.getItemStack())
 			|| !ClientState.isCraftable(hovered))
 			return;

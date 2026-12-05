@@ -11,8 +11,8 @@ import net.minecraft.world.entity.player.Inventory;
 @Mixin(value = StorageTerminalMenu.class, remap = false)
 public interface StorageTerminalMenuAccessor {
 	@Accessor("te")
-	StorageTerminalBlockEntity tcc$getTerminal();
+	StorageTerminalBlockEntity tae$getTerminal();
 
 	@Accessor("pinv")
-	Inventory tcc$getPlayerInventory();
+	Inventory tae$getPlayerInventory();
 }

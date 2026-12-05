@@ -23,27 +23,27 @@ import net.neoforged.neoforge.network.PacketDistributor;
 @Mixin(value = StorageTerminalMenu.class, remap = false)
 public abstract class StorageTerminalMenuMixin {
 	@Unique
-	private String tcc$lastSent;
+	private String tae$lastSent;
 	@Unique
-	private int tcc$timer;
+	private int tae$timer;
 
 	@Inject(method = "broadcastChanges", at = @At("TAIL"))
-	private void tcc$syncCraftables(CallbackInfo ci) {
+	private void tae$syncCraftables(CallbackInfo ci) {
 		StorageTerminalMenuAccessor acc = (StorageTerminalMenuAccessor) this;
-		StorageTerminalBlockEntity te = acc.tcc$getTerminal();
-		if (te == null || !(acc.tcc$getPlayerInventory().player instanceof ServerPlayer player))
+		StorageTerminalBlockEntity te = acc.tae$getTerminal();
+		if (te == null || !(acc.tae$getPlayerInventory().player instanceof ServerPlayer player))
 			return;
-		if (tcc$timer-- > 0)
+		if (tae$timer-- > 0)
 			return;
-		tcc$timer = 20;
+		tae$timer = 20;
 		List<ItemStack> items = ServerHandlers.craftablesFor(te);
 		StringBuilder sb = new StringBuilder();
 		for (ItemStack s : items)
 			sb.append(ItemKey.of(s)).append(';');
 		String key = sb.toString();
-		if (key.equals(tcc$lastSent))
+		if (key.equals(tae$lastSent))
 			return;
-		tcc$lastSent = key;
+		tae$lastSent = key;
 		if (!items.isEmpty())
 			dev.travelboy.tomsapplicableenergies.book.LogisticsTrigger.fire(player, "terminal_linked");
 		PacketDistributor.sendToPlayer(player, new Payloads.Craftables(((StorageTerminalMenu) (Object) this).containerId, items));
