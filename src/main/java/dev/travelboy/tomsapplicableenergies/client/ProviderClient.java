@@ -8,6 +8,9 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
+/**
+ * Client setup for the Pattern Provider: its menu screen.
+ */
 @EventBusSubscriber(modid = TomsApplicableEnergies.MOD_ID, value = Dist.CLIENT)
 public final class ProviderClient {
 	private ProviderClient() {}

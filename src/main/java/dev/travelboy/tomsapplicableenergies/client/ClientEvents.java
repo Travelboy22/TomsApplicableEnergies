@@ -20,6 +20,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
+/**
+ * Client-only events: the Orders button beside Tom's terminals, and the "Craft" tooltip line on craftable items.
+ */
 @EventBusSubscriber(modid = TomsApplicableEnergies.MOD_ID, value = Dist.CLIENT)
 public final class ClientEvents {
 	private ClientEvents() {}

@@ -14,6 +14,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
+/**
+ * Mod entry point: registers the configs, packets, the Pattern Provider and the guide book recipe, adds this mod's
+ * own recipe source (Pattern Providers) to the order system, and ticks orders on the server.
+ */
 @Mod(TomsApplicableEnergies.MOD_ID)
 public class TomsApplicableEnergies {
 	public static final String MOD_ID = "tomsapplicableenergies";
