@@ -7,11 +7,11 @@
     {
       "type": "patchouli:spotlight",
       "item": "toms_storage:inventory_interface",
-      "text": "An Inventory Interface on your cables acts like one giant chest that holds your whole storage. Hoppers and pipes from other mods can use your storage through it."
+      "text": "An Inventory Interface on your cables acts like one giant chest that holds your whole storage. Hoppers, chutes and pipes from other mods can use your storage through it."
     },
     {
       "type": "patchouli:text",
-      "text": "Pattern Providers do not need one: they reach the storage over the cables by themselves.$(br2)An interface is handy as an extra way back in, for example a hopper under a machine whose provider has Pull turned off."
+      "text": "Pattern Providers do not need one: they reach the storage over the cables by themselves.$(br2)An interface is handy as an extra $(4)way back in$(): a chute under a furnace or beside a basin can drop results into it, and orders count them."
     }
   ]
 }

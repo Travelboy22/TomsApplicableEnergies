@@ -6,15 +6,24 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Tom's Simple Storage keeps your items. Machines know how to make things. This handbook joins the two: you order an item at a storage terminal, a Pattern Provider puts the ingredients into the right machine, and the finished goods come back into storage."
+      "text": "Tom's Simple Storage keeps your items. Machines know how to make things. This handbook joins the two: you order an item at a storage terminal, a $(4)Pattern Provider$() puts the ingredients into the right machine, and the finished goods come back into storage."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomsapplicableenergies:textures/gui/book/tae_furnace.png"
+      ],
+      "title": "A provider on a furnace",
+      "border": true,
+      "text": "On the cable, facing down into the furnace. The arrows point at the machine it fills."
     },
     {
       "type": "patchouli:text",
-      "text": "All you need:$(li)a Tom's storage with a terminal,$(li)a Pattern Provider on its cables, facing a machine,$(li)a pattern in the provider for what that machine makes.$(br2)No Applied Energistics needed. Create is optional: with it, providers can also fill mechanical crafters and basins."
+      "text": "All you need:$(li)a Tom's storage with a terminal,$(li)a Pattern Provider on its cables, facing a machine,$(li)a pattern in the provider for what that machine makes.$(br2)No Applied Energistics needed. Create is optional: with it, providers also fill mechanical crafters and basins."
     },
     {
       "type": "patchouli:text",
-      "text": "New to Tom's Simple Storage? Read $(l:toms_storage/connector)Tom's Storage Basics$(/l) first, then $(l:provider/provider)The Pattern Provider$(/l).$(br2)With $(4)Tom's Creative Crafting$() installed too, Create factory gauges show up in the same terminal, and patterns and gauges can use each other's results."
+      "text": "New to Tom's Simple Storage? Read $(l:toms_storage/connector)Tom's Storage Basics$(/l) first, then $(l:provider/provider)The Pattern Provider$(/l) and $(l:provider/stations)Setting Up Machines$(/l) step by step.$(br2)With $(4)Tom's Creative Crafting$() installed too, Create factory gauges join the same terminal."
     },
     {
       "type": "patchouli:crafting",

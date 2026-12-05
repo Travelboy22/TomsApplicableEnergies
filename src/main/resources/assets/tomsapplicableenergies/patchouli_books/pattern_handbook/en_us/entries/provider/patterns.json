@@ -6,27 +6,67 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Right-click the provider. The numbered buttons along the top pick a pattern. The big button sets its mode: $(4)left-click$() for the next one, $(4)right-click$() for the one before:$(li)$(4)Processing$(): the ingredients go into the machine as they are. You set what comes out.$(li)$(4)Crafting$(): a crafting table recipe. The result is worked out for you."
+      "text": "Right-click the provider. The numbered buttons along the top pick one of its 9 patterns. The wide button sets the pattern's mode: $(4)left-click$() for the next mode, $(4)right-click$() for the one before. Switching mode keeps your items where they fit."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomsapplicableenergies:textures/gui/book/tae_gui_processing.png"
+      ],
+      "title": "Processing",
+      "border": true,
+      "text": "1 Raw Iron in, 1 Iron Ingot out. The settings are on the right."
     },
     {
       "type": "patchouli:text",
-      "text": "Switching mode keeps your items where they fit.$(br2)Setting the cells:$(li)click a cell with an item to put it there, or hold the item and $(4)drag$() over several cells,$(li)click with an empty hand to add one, right-click to take one away,$(li)Shift: 10 at a time, or Shift-right-click to clear,$(li)scroll over a cell to change the amount."
+      "text": "$(4)Processing$(): up to 9 ingredients and 3 results, each with an amount. The ingredients go into the machine as they are. Use it for furnaces, basins, presses and any other machine.$(br2)The amount shows in the corner of each cell."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomsapplicableenergies:textures/gui/book/tae_gui_crafting.png"
+      ],
+      "title": "Crafting",
+      "border": true,
+      "text": "A chest: planks in a ring. The result is worked out for you."
     },
     {
       "type": "patchouli:text",
-      "text": "With $(4)JEI$() or $(4)EMI$() you can drag any item from their list onto a cell. Their $(4)+$() button on a recipe puts the whole recipe into the selected pattern: crafting recipes as Crafting, Create's Mechanical Crafting as Mechanical, anything else as Processing with its amounts.$(br2)The items stay in your inventory: a pattern only remembers them."
+      "text": "$(4)Crafting$(): a 3x3 crafting table recipe, one item per cell. The result fills in by itself. Use it with a crafting table (crafted on the spot) or a 3x3 grid of Mechanical Crafters."
     },
     {
       "type": "patchouli:text",
-      "text": "$(4)Mechanical$() (with Create): a grid of up to 9x9, the largest recipe Create allows, for a bigger grid of Mechanical Crafters. Click the small grid to open the large editor. Hold an item from your inventory and click or drag over cells to paint it; right-click or right-drag clears. Set the output by hand."
+      "text": "$(4)Setting cells:$()$(li)click a cell with an item to put it there, or hold the item and $(4)drag$() over several cells,$(li)click with an empty hand to add one, right-click to take one away,$(li)Shift: 10 at a time, or Shift-right-click to clear,$(li)scroll over a cell to change the amount.$(br2)Your items stay in your inventory: a pattern only remembers them."
     },
     {
       "type": "patchouli:text",
-      "text": "Lay the Mechanical pattern out from the top-left, as you see the crafters from the front. When the provider faces a crafter grid, the editor shows its $(4)size$() and greys out the cells beyond it, and warns when the grid is not a full rectangle."
+      "text": "$(4)JEI and EMI:$()$(li)drag any item from their list onto a cell,$(li)their $(4)+$() button on a recipe fills the selected pattern: crafting recipes as Crafting, Create's Mechanical Crafting as Mechanical, anything else as Processing with its amounts."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomsapplicableenergies:textures/gui/book/tae_gui_mechanical.png"
+      ],
+      "title": "Mechanical",
+      "border": true,
+      "text": "With Create: the small 9x9 preview. Click it to open the large editor."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomsapplicableenergies:textures/gui/book/tae_gui_large.png"
+      ],
+      "title": "The large editor",
+      "border": true,
+      "text": "Hold an item and paint it into the cells; the size of the crafter grid in front is shown."
     },
     {
       "type": "patchouli:text",
-      "text": "$(4)Processing example:$() 1 Raw Iron in, 1 Iron Ingot out, for a furnace.$(br2)$(4)Crafting example:$() iron ingots in a V shape make a bucket.$(br2)$(4)Clear$() empties the pattern. Breaking the provider keeps its patterns on the item."
+      "text": "$(4)Mechanical$() (with Create): a grid of up to 9x9, the largest recipe Create allows, for a bigger grid of Mechanical Crafters. In the large editor, hold an item from your inventory and click or drag over cells to paint it; right-click or right-drag clears. Set the result by hand."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Lay the Mechanical pattern out from the top-left, as you see the crafters from the front. When the provider faces a crafter grid, the editor shows its $(4)size$(), greys out the cells beyond it, and warns when the grid is not a full rectangle.$(br2)$(4)Clear$() empties the pattern. Breaking the provider keeps its patterns on the item."
     }
   ]
 }

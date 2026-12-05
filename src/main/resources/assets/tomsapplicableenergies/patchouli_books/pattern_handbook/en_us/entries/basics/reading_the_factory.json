@@ -9,12 +9,21 @@
       "text": "To see where things are going:$(li)the $(4)orders list$() (button left of the terminal) shows each order's progress and what it waits for,$(li)right-click a Pattern Provider to see its patterns and which machine it fills,$(li)furnaces light up and crafters and mixers move while they work."
     },
     {
+      "type": "patchouli:image",
+      "images": [
+        "tomsapplicableenergies:textures/gui/book/orders_list.png"
+      ],
+      "title": "The orders list",
+      "border": true,
+      "text": "Hover over an order to read its whole status."
+    },
+    {
       "type": "patchouli:text",
       "text": "What the order status means:$(li)$(4)Missing$(): nobody has the item and no pattern makes it.$(li)$(4)Machine busy$(): the machine is still full; the provider retries.$(li)$(4)Not cabled$(): the provider is not on the storage's cables.$(li)$(4)Does not face a machine$(): turn the provider towards the machine."
     },
     {
       "type": "patchouli:text",
-      "text": "If an order waits for delivery for a long time, look at the machine: is the result sitting in it? Then turn on $(4)Pull$() in the provider, or point the machine's output into the provider.$(br2)If an order is missing an item, put it in storage and the order carries on by itself."
+      "text": "$(4)Waiting for delivery a long time?$() Look at the machine: is the result sitting in it? Then turn on $(4)Pull$() in the provider, point the machine's output into the provider, or put a chute and an Inventory Interface under it.$(br2)$(4)Missing an item?$() Put it in storage and the order carries on by itself."
     }
   ]
 }

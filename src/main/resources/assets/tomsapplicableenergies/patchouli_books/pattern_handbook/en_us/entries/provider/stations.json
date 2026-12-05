@@ -1,0 +1,72 @@
+{
+  "name": "Setting Up Machines",
+  "icon": "minecraft:furnace",
+  "category": "tomsapplicableenergies:provider",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Each machine needs one provider facing it, on your cable, with patterns for what the machine makes. Then make sure the results can get back into storage. The next pages build each kind of machine step by step."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomsapplicableenergies:textures/gui/book/tae_furnace.png"
+      ],
+      "title": "Furnace",
+      "border": true,
+      "text": "Provider on top facing down, joined to the cable on its side."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Furnace:$()$(li)place the furnace and keep fuel in it,$(li)run cable next to the spot above it,$(li)hold the provider and click the furnace's top: it faces down,$(li)write Processing patterns (raw iron to iron ingot),$(li)turn $(4)Pull: On$(): the provider takes the results out of the output slot."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomsapplicableenergies:textures/gui/book/tae_crafters.png"
+      ],
+      "title": "Crafting table",
+      "border": true,
+      "text": "The provider in front sits on a crafting table; its back shows the grid."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Crafting table:$()$(li)place a crafting table,$(li)put the provider on it, facing it, on your cable,$(li)write Crafting patterns.$(br2)The provider crafts on the spot, straight from storage into storage: no machine, no waiting, nothing to pull."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)3x3 Mechanical Crafters$() (Create):$(li)build a 3x3 wall of crafters with rotation and join them with a wrench,$(li)place the provider beside a corner crafter, facing the grid,$(li)point the last crafter's arrow into the provider: it catches the result,$(li)write Crafting patterns."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomsapplicableenergies:textures/gui/book/tae_big_grid.png"
+      ],
+      "title": "Bigger grids",
+      "border": true,
+      "text": "25 crafters joined into one grid, the provider at the lower left."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Bigger grids$() (Create): join up to 9x9 crafters into one rectangle and use a $(4)Mechanical$() pattern. The editor shows the grid's size when the provider faces it. Crushing Wheels need a 5x5 grid."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomsapplicableenergies:textures/gui/book/tae_mixer.png"
+      ],
+      "title": "Basin and mixer",
+      "border": true,
+      "text": "The provider fills the basin; the chute beside it takes the alloy away."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Basin and mixer$() (Create):$(li)place a basin with a mixer two blocks above, with rotation,$(li)put the provider beside the basin, facing it,$(li)write a Processing pattern (andesite and an iron nugget to andesite alloy),$(li)either turn on Pull, or put a $(4)chute one block down and beside the basin$() with an Inventory Interface under it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Do not put a hopper under a basin: it pulls the ingredients back out before the mixer can use them.$(br2)Any other machine that a Create packager can fill works the same way: face the provider at it and write a Processing pattern."
+    }
+  ]
+}

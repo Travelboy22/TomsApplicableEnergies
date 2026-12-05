@@ -105,18 +105,26 @@ public class OrdersScreen extends Screen implements IDataReceiver {
 			TomsGui.bar(g, left + W - 82, y + 5, 26, done, o.state() == 1 ? 0xFF5FB33A : 0xFFC08A2A);
 			if (i < ROWS - 1)
 				g.fill(left + 7, y + ROW - 2, left + W - 7, y + ROW - 1, 0xFFA0A0A0);
-			if (mouseX >= left + 30 && mouseX < left + W - 30 && mouseY >= y && mouseY < y + ROW - 2)
-				g.renderComponentTooltip(font, List.of(
-					o.item().getHoverName(),
-					Component.translatable("tomsapplicableenergies.orders.owner", o.owner()).withStyle(ChatFormatting.GRAY),
-					Component.translatable("tomsapplicableenergies.orders.batches", o.batchesSent(), o.batchesTotal()).withStyle(ChatFormatting.GRAY),
-					o.status()), mouseX, mouseY);
+			if (mouseX >= left + 30 && mouseX < left + W - 30 && mouseY >= y && mouseY < y + ROW - 2) {
+				// the whole status, wrapped, for when the line above is cut short
+				List<FormattedCharSequence> tip = new java.util.ArrayList<>();
+				tip.add(o.item().getHoverName().getVisualOrderText());
+				tip.add(Component.translatable("tomsapplicableenergies.orders.owner", o.owner()).withStyle(ChatFormatting.GRAY).getVisualOrderText());
+				tip.add(Component.translatable("tomsapplicableenergies.orders.batches", o.batchesSent(), o.batchesTotal()).withStyle(ChatFormatting.GRAY)
+					.getVisualOrderText());
+				tip.addAll(font.split(o.status().copy().withStyle(st -> st.withColor(color)), 200));
+				g.renderTooltip(font, tip, mouseX, mouseY);
+			}
 		}
 	}
 
+	/** The text, cut short with "..." when it does not fit (hover the row to read all of it). */
 	private FormattedCharSequence trim(Component c, int width) {
-		List<FormattedCharSequence> lines = font.split(c, width);
-		return lines.isEmpty() ? FormattedCharSequence.EMPTY : lines.get(0);
+		if (font.width(c) <= width)
+			return c.getVisualOrderText();
+		net.minecraft.network.chat.FormattedText cut = font.substrByWidth(c, width - font.width("..."));
+		return net.minecraft.locale.Language.getInstance().getVisualOrder(
+			net.minecraft.network.chat.FormattedText.composite(cut, net.minecraft.network.chat.FormattedText.of("...", c.getStyle())));
 	}
 
 	@Override

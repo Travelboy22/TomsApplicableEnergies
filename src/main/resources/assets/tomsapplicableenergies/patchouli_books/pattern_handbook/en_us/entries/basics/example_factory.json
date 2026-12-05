@@ -6,15 +6,43 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "One Inventory Cable from your connector, with a Pattern Provider at each station:$(li)on top of a $(4)furnace$(), facing down: ingots, stone, glass,$(li)on top of a $(4)crafting table$(): planks, sticks, chests,$(li)beside $(4)9 mechanical crafters$(): buckets, nuggets,$(li)beside a $(4)basin$() with a mixer: andesite alloy."
+      "text": "The showcase has one Inventory Cable from the connector, with a Pattern Provider at each machine:$(li)on top of a $(4)furnace$(): ingots, stone, glass,$(li)on top of a $(4)crafting table$(): planks, sticks, chests,$(li)beside $(4)9 mechanical crafters$(): buckets, nuggets,$(li)beside a $(4)basin$(): andesite alloy,$(li)beside $(4)25 crafters$(): Crushing Wheels."
     },
     {
-      "type": "patchouli:text",
-      "text": "$(4)Furnace:$() processing patterns, Pull on. The provider puts the ingredient in the top slot and takes the result out of the output slot.$(br2)$(4)Crafting table:$() crafting patterns. The provider crafts them on the spot, no machine needed."
+      "type": "patchouli:image",
+      "images": [
+        "tomsapplicableenergies:textures/gui/book/tae_furnace.png"
+      ],
+      "title": "Furnace",
+      "border": true,
+      "text": "Processing patterns, Pull on: the provider takes the results out."
     },
     {
-      "type": "patchouli:text",
-      "text": "$(4)Crafters:$() a 3x3 grid joined with a wrench. Put the provider in line with the grid's corner crafter and point that crafter into the provider. The provider fills the grid and catches the result.$(br2)$(4)Mixer:$() a processing pattern into the basin, Pull on to take the alloy out."
+      "type": "patchouli:image",
+      "images": [
+        "tomsapplicableenergies:textures/gui/book/tae_crafters.png"
+      ],
+      "title": "Table and crafters",
+      "border": true,
+      "text": "Front: a provider on a crafting table crafts on the spot. Back: a provider beside a 3x3 crafter grid."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomsapplicableenergies:textures/gui/book/tae_mixer.png"
+      ],
+      "title": "Mixer",
+      "border": true,
+      "text": "Pull off: the basin pours the alloy into the chute beside it, down into an Inventory Interface."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomsapplicableenergies:textures/gui/book/tae_big_grid.png"
+      ],
+      "title": "5x5 crafters",
+      "border": true,
+      "text": "A Mechanical pattern fills all 25 crafters for a Crushing Wheel."
     },
     {
       "type": "patchouli:text",

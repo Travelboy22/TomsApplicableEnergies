@@ -6,7 +6,16 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The order screen asks how many you want. Below that it shows the plan:$(li)$(4)Will craft$(): every item the patterns and gauges will make, parts first,$(li)$(4)Taken from storage$(): ingredients already in stock,$(li)$(4)Missing$(): what nobody has and no recipe can make."
+      "text": "The order screen asks how many you want: type it, or use the buttons. Below that it shows the plan:$(li)$(4)Will craft$(): every item the patterns and gauges will make, parts first,$(li)$(4)Taken from storage$(): ingredients already in stock,$(li)$(4)Missing$(): what nobody has and no recipe can make."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomsapplicableenergies:textures/gui/book/order_screen.png"
+      ],
+      "title": "Ordering a bucket",
+      "border": true,
+      "text": "Iron ingots will be made first, then the bucket."
     },
     {
       "type": "patchouli:text",

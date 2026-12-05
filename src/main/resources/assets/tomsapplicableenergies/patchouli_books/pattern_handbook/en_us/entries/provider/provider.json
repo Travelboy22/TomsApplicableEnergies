@@ -11,11 +11,20 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(4)Placing:$() click the machine with the provider (sneak if the machine opens a screen). The provider always faces the block you clicked: the $(4)arrows$() on its sides point at it, and its front is an Inventory Interface face.$(br2)Cables connect to every side except that one. Its screen shows what it $(4)fills$(), so you can check it."
+      "text": "$(4)Placing:$() hold the provider and click the machine (sneak if the machine opens a screen). The provider always faces the block you clicked.$(li)The $(4)arrows$() on its sides point at that machine.$(li)The face touching the machine looks like an Inventory Interface.$(li)Cables connect to every other side."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomsapplicableenergies:textures/gui/book/tae_furnace.png"
+      ],
+      "title": "Arrows and the back",
+      "border": true,
+      "text": "The arrows point down into the furnace; the cog on the back means processing."
     },
     {
       "type": "patchouli:text",
-      "text": "The $(4)back$() of the provider shows what its patterns do: a $(4)cog$() for processing, a $(4)grid$() for crafting, both when it holds both kinds, and an empty frame while it has no complete pattern."
+      "text": "The $(4)back$() of the provider shows what its patterns do: a $(4)cog$() for processing, a $(4)grid$() for crafting, both when it holds both kinds, and an empty frame while it has no complete pattern.$(br2)Its screen shows what it $(4)fills$(), so you can check it."
     },
     {
       "type": "patchouli:text",

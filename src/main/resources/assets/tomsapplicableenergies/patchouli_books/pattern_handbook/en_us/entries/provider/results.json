@@ -6,15 +6,24 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Results can come back to storage any way, and all of them count for orders:$(li)$(4)Pull: On$(): the provider takes finished items out of the machine it faces.$(li)Anything $(4)pushed into the provider$() goes into storage: a chute, or the last mechanical crafter pointing into it.$(li)Any $(4)Inventory Interface$() of the storage, for example under a chute beside a basin."
+      "text": "Results can come back to storage $(4)any way$(), and all of them count for orders:$(li)$(4)Pull: On$(): the provider takes finished items out of the machine it faces,$(li)anything $(4)pushed into the provider$(): a chute, or the last mechanical crafter pointing into it,$(li)any $(4)Inventory Interface$() of the storage, for example under a chute."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomsapplicableenergies:textures/gui/book/tae_mixer.png"
+      ],
+      "title": "Back through an interface",
+      "border": true,
+      "text": "Pull is off here. The chute beside the basin drops the alloy into an Inventory Interface."
     },
     {
       "type": "patchouli:text",
-      "text": "Orders watch the storage for the items they wait for, so the provider does not have to be the way back. The mixer in the showcase has Pull off: the basin pours its alloy into a chute beside it, down into an Inventory Interface in the floor."
+      "text": "Orders watch your storage for the items they wait for, the way Create's logistics does, so the provider does not have to be the way back.$(br2)Pull only takes items that a pattern makes, never ingredients."
     },
     {
       "type": "patchouli:text",
-      "text": "$(4)Block: On$() (blocking mode): the provider waits until the machine has used up the ingredients of the last batch before it pushes the next one. Turn it on when several recipes share one machine, so they do not mix.$(br2)Pull only takes items that a pattern makes, never ingredients."
+      "text": "$(4)Block: On$() (blocking mode): the provider waits until the machine has used up the ingredients of the last batch before it pushes the next one. Turn it on when several recipes share one machine, so they do not mix."
     }
   ]
 }

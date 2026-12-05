@@ -9,8 +9,21 @@
       "text": "The button to the left of the terminal opens the orders. Everyone using that storage sees the same list, with who placed each order."
     },
     {
+      "type": "patchouli:image",
+      "images": [
+        "tomsapplicableenergies:textures/gui/book/orders_list.png"
+      ],
+      "title": "Following an order",
+      "border": true,
+      "text": "Progress on the right, the current status in gold, x to cancel."
+    },
+    {
       "type": "patchouli:text",
-      "text": "The status line tells you what an order is doing:$(li)sending batches or waiting for delivery,$(li)missing an item, or waiting for a part that is being made,$(li)a packager or machine is busy, or a gauge or provider is not loaded.$(br2)Cancelling stops new batches. Ingredients already sent out are not returned."
+      "text": "The status line tells you what an order is doing:$(li)sending batches or waiting for delivery,$(li)missing an item, or waiting for a part that is being made,$(li)a machine is busy, or a provider or gauge is not loaded.$(br2)A long status is cut short: $(4)hover over the order$() to read all of it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cancelling stops new batches. Ingredients already sent out are not returned.$(br2)Finished orders stay in the list for a little while in green, then disappear."
     }
   ],
   "advancement": "tomsapplicableenergies:order_placed"

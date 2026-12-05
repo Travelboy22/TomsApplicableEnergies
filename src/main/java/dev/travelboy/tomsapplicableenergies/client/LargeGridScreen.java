@@ -19,6 +19,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -30,7 +31,12 @@ import net.minecraft.world.item.ItemStack;
  * shown and the cells outside it are greyed out.
  */
 public class LargeGridScreen extends AbstractContainerScreen<PatternProviderMenu> implements GhostTargets {
-	private static final int CELL = 18, GRID_X = 8, GRID_Y = -26, TOP = -44, SIDE_X = 180, SIDE_W = 72, OUT_X = 208, OUT_Y = -8;
+	/**
+	 * Layout in the menu's coordinates (the inventory sits at x 8, y 150 as the menu places it): the 9x9 grid to the
+	 * left of the inventory, the result, sizes and buttons above it. Low enough for any GUI scale.
+	 */
+	private static final int CELL = 18, LEFT = -172, TOP = 50, BOTTOM = 234, GRID_X = -164, GRID_Y = 66, OUT_X = 8, OUT_Y = 68,
+		TEXT_X = 32, TEXT_W = 136;
 
 	private final PatternProviderScreen parent;
 	/** Cells already changed during the current drag. */
@@ -40,7 +46,7 @@ public class LargeGridScreen extends AbstractContainerScreen<PatternProviderMenu
 	public LargeGridScreen(PatternProviderScreen parent) {
 		super(parent.getMenu(), net.minecraft.client.Minecraft.getInstance().player.getInventory(), Component.translatable("tomsapplicableenergies.provider.large.title"));
 		this.parent = parent;
-		imageWidth = SIDE_X + SIDE_W + 6;
+		imageWidth = 176;
 		imageHeight = 232;
 		inventoryLabelY = PatternProviderMenu.INV_Y - 11;
 	}
@@ -48,17 +54,18 @@ public class LargeGridScreen extends AbstractContainerScreen<PatternProviderMenu
 	@Override
 	protected void init() {
 		super.init();
-		// the panel reaches above the menu's own origin (the inventory stays where the menu puts it)
-		topPos = (height - (imageHeight - TOP)) / 2 - TOP;
+		// the panel reaches left of the menu's own area (the inventory stays where the menu puts it)
+		leftPos = (width - (imageWidth - LEFT)) / 2 - LEFT;
+		topPos = (height - (BOTTOM - TOP)) / 2 - TOP;
 		addRenderableWidget(Button.builder(Component.translatable("tomsapplicableenergies.provider.clear"), b -> {
 			Pattern p = pattern();
 			if (p != null)
 				for (int i = 0; i < Pattern.INPUTS; i++)
 					if (!p.inputs[i].isEmpty())
 						parent.send(ProviderEdit.SET_INPUT, i, ItemStack.EMPTY, 0);
-		}).bounds(leftPos + SIDE_X, topPos + 100, SIDE_W, 18).build());
+		}).bounds(leftPos + 8, topPos + 114, 78, 18).build());
 		addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
-			.bounds(leftPos + SIDE_X, topPos + 120, SIDE_W, 18).build());
+			.bounds(leftPos + 92, topPos + 114, 78, 18).build());
 	}
 
 	@Nullable
@@ -95,7 +102,7 @@ public class LargeGridScreen extends AbstractContainerScreen<PatternProviderMenu
 
 	@Override
 	protected void renderBg(GuiGraphics g, float partial, int mx, int my) {
-		TomsGui.panel(g, leftPos, topPos + TOP, imageWidth, imageHeight - TOP);
+		TomsGui.panel(g, leftPos + LEFT, topPos + TOP, imageWidth - LEFT, BOTTOM - TOP);
 		for (Slot s : menu.slots)
 			TomsGui.slot(g, leftPos + s.x, topPos + s.y);
 		Pattern p = pattern();
@@ -117,19 +124,18 @@ public class LargeGridScreen extends AbstractContainerScreen<PatternProviderMenu
 
 	@Override
 	protected void renderLabels(GuiGraphics g, int mx, int my) {
-		g.drawString(font, title, 8, TOP + 6, TomsGui.TEXT, false);
+		g.drawString(font, title, GRID_X, TOP + 5, TomsGui.TEXT, false);
 		g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TomsGui.TEXT, false);
-		g.drawString(font, Component.translatable("tomsapplicableenergies.provider.large.result"), SIDE_X, OUT_Y - 12, TomsGui.TEXT, false);
+		g.drawString(font, Component.translatable("tomsapplicableenergies.provider.large.result"), OUT_X, TOP + 5, TomsGui.TEXT, false);
 		Pattern p = pattern();
 		PatternProviderBlockEntity be = be();
 		if (p == null || be == null)
 			return;
 		int[] used = p.largeSize();
-		int y = 16;
-		y = wrapped(g, Component.translatable("tomsapplicableenergies.provider.large.uses"), y, TomsGui.TEXT);
-		y = wrapped(g, Component.literal(used[0] + " x " + used[1]), y, TomsGui.TEXT) + 6;
-		y = wrapped(g, Component.translatable("tomsapplicableenergies.provider.large.crafters"), y, TomsGui.TEXT);
-		Component shape;
+		int y = OUT_Y;
+		y = wrapped(g, Component.translatable("tomsapplicableenergies.provider.large.uses").append(": " + used[0] + " x " + used[1]), y,
+			TomsGui.TEXT) + 4;
+		MutableComponent shape;
 		int color;
 		if (be.crafterRows == 0) {
 			shape = Component.translatable("tomsapplicableenergies.provider.large.none");
@@ -141,13 +147,15 @@ public class LargeGridScreen extends AbstractContainerScreen<PatternProviderMenu
 			shape = Component.literal(be.crafterRows + " x " + be.crafterCols);
 			color = used[0] > be.crafterRows || used[1] > be.crafterCols ? TomsGui.TEXT_RED : TomsGui.TEXT_GREEN;
 		}
-		wrapped(g, shape, y, color);
+		final int c = color;
+		wrapped(g, Component.translatable("tomsapplicableenergies.provider.large.crafters").append(": ")
+			.append(shape.withStyle(st -> st.withColor(c))), y, TomsGui.TEXT);
 	}
 
 	/** Draws text in the side column, wrapped to its width; returns the y below it. */
 	private int wrapped(GuiGraphics g, Component text, int y, int color) {
-		for (var line : font.split(text, SIDE_W)) {
-			g.drawString(font, line, SIDE_X, y, color, false);
+		for (var line : font.split(text, TEXT_W)) {
+			g.drawString(font, line, TEXT_X, y, color, false);
 			y += 10;
 		}
 		return y;
@@ -261,7 +269,7 @@ public class LargeGridScreen extends AbstractContainerScreen<PatternProviderMenu
 
 	/** The part of the panel above the menu's own area, for JEI and EMI to keep clear of. */
 	public Rect2i extraArea() {
-		return new Rect2i(leftPos, topPos + TOP, imageWidth, -TOP);
+		return new Rect2i(leftPos + LEFT, topPos + TOP, -LEFT, BOTTOM - TOP);
 	}
 
 	/** Back to the provider screen; the container stays open. */

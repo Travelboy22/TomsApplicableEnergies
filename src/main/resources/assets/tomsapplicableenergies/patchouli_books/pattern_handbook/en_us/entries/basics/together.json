@@ -1,0 +1,25 @@
+{
+  "name": "With Factory Gauges",
+  "icon": "create:factory_gauge",
+  "category": "tomsapplicableenergies:basics",
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Tom's Creative Crafting$() lets Create's factory gauges take orders from a Tom's terminal. With both mods installed, the terminal lists what providers $(4)and$() gauges can make, in one order screen and one orders list."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomsapplicableenergies:textures/gui/book/together.png"
+      ],
+      "title": "Both in one storage",
+      "border": true,
+      "text": "Left: a gauge's furnace fed by address. Right: Pattern Providers on a furnace and a crafting table."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Orders chain across both: a provider can craft buckets from iron ingots a gauge's furnace smelts, and a gauge can smooth stone a provider's furnace made.$(br2)If both make the same item, the provider is used first."
+    }
+  ]
+}
