@@ -62,7 +62,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(4)Basin and mixer$() (Create):$(li)place a basin with a mixer two blocks above, with rotation,$(li)put the provider beside the basin, facing it,$(li)write a Processing pattern (andesite and an iron nugget to andesite alloy),$(li)either turn on Pull, or put a $(4)chute one block down and beside the basin$() with an Inventory Interface under it."
+      "text": "$(4)Basin and mixer$() (Create):$(li)place a basin with a mixer two blocks above, with rotation,$(li)put the provider beside the basin, facing it,$(li)write a Processing pattern (andesite and an iron nugget to andesite alloy),$(li)either turn on Pull, or put a $(4)chute one block down and beside the basin$() with an Inventory Cable Connector under it."
     },
     {
       "type": "patchouli:text",

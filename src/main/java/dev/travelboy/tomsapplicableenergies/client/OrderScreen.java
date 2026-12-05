@@ -15,7 +15,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import dev.travelboy.tomsapplicableenergies.net.Network;
 
 /** Popup over a Tom's terminal: choose an amount, see what it takes, place the order. */
 public class OrderScreen extends Screen implements IDataReceiver {
@@ -91,7 +91,7 @@ public class OrderScreen extends Screen implements IDataReceiver {
 	private void confirm() {
 		if (amount < 1 || ClientState.plan == null || !ClientState.plan.craftable())
 			return;
-		PacketDistributor.sendToServer(new Payloads.PlaceOrder(item, amount));
+		Network.sendToServer(new Payloads.PlaceOrder(item, amount));
 		onClose();
 	}
 
@@ -99,7 +99,7 @@ public class OrderScreen extends Screen implements IDataReceiver {
 	public void tick() {
 		if (amount >= 1 && amount != requestedAmount && requestDelay-- <= 0) {
 			requestedAmount = amount;
-			PacketDistributor.sendToServer(new Payloads.PlanRequest(item, amount));
+			Network.sendToServer(new Payloads.PlanRequest(item, amount));
 		}
 		Payloads.PlanView plan = ClientState.plan;
 		orderButton.active = amount >= 1 && plan != null && plan.craftable() && plan.amount() == amount;
@@ -116,6 +116,7 @@ public class OrderScreen extends Screen implements IDataReceiver {
 
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+		drawPanel(g);
 		super.render(g, mouseX, mouseY, partial);
 		hovers.clear();
 		TomsGui.slot(g, left + 8, top + 8);
@@ -181,9 +182,8 @@ public class OrderScreen extends Screen implements IDataReceiver {
 		return (n / 100_000) / 10f + "M";
 	}
 
-	@Override
-	public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
-		super.renderBackground(g, mouseX, mouseY, partial);
+	private void drawPanel(GuiGraphics g) {
+		renderBackground(g);
 		TomsGui.panel(g, left, top, W, H);
 	}
 

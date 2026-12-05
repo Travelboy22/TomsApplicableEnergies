@@ -33,7 +33,7 @@
       ],
       "title": "Mixer",
       "border": true,
-      "text": "Pull off: the basin pours the alloy into the chute beside it, down into an Inventory Interface."
+      "text": "Pull off: the basin pours the alloy into the chute beside it, down into an Inventory Cable Connector."
     },
     {
       "type": "patchouli:image",

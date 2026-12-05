@@ -10,10 +10,14 @@
           "name": "tomsapplicableenergies:pattern_provider",
           "functions": [
             {
-              "function": "minecraft:copy_components",
+              "function": "minecraft:copy_nbt",
               "source": "block_entity",
-              "include": [
-                "minecraft:custom_data"
+              "ops": [
+                {
+                  "source": "TccPatterns",
+                  "target": "BlockEntityTag.TccPatterns",
+                  "op": "replace"
+                }
               ]
             }
           ]

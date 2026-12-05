@@ -6,7 +6,7 @@ import java.util.UUID;
 
 import com.tom.storagemod.Content;
 import com.tom.storagemod.block.AbstractStorageTerminalBlock;
-import com.tom.storagemod.block.entity.StorageTerminalBlockEntity;
+import com.tom.storagemod.tile.StorageTerminalBlockEntity;
 
 import dev.travelboy.tomsapplicableenergies.net.ServerHandlers;
 import dev.travelboy.tomsapplicableenergies.order.CraftOrder;
@@ -29,12 +29,11 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Dev-only tests (not in the mod jar). Each test builds: chest, Tom's Inventory Connector, Storage Terminal, a cable
@@ -49,6 +48,12 @@ public class OrderGameTests {
 	private static final BlockPos TERMINAL = new BlockPos(2, 1, 3);
 	private static final BlockPos MACHINE = new BlockPos(5, 1, 4);
 	private static final BlockPos PROVIDER = new BlockPos(5, 2, 4);
+
+	/** GameTestHelper#assertValueEqual does not exist on 1.20.1. */
+	private static void eq(GameTestHelper h, Object actual, Object expected, String what) {
+		if (!java.util.Objects.equals(actual, expected))
+			throw new GameTestAssertException(what + ": expected " + expected + ", got " + actual);
+	}
 
 	private record Rig(GameTestHelper h, PatternProviderBlockEntity provider) {
 		/** Storage plus a provider on top of {@code machine}, facing down into it. */
@@ -66,6 +71,10 @@ public class OrderGameTests {
 			if (h.getLevel().getBlockEntity(h.absolutePos(MACHINE)) instanceof AbstractFurnaceBlockEntity f)
 				f.setItem(1, new ItemStack(Items.COAL, 16));
 			h.setBlock(PROVIDER, ProviderContent.PROVIDER.get().defaultBlockState().setValue(PatternProviderBlock.FACING, Direction.DOWN));
+			// blocks set here keep their default shape: let the cables join up as if they had been placed by hand
+			for (BlockPos c : new BlockPos[] { new BlockPos(2, 2, 2), new BlockPos(3, 2, 2), new BlockPos(4, 2, 2), new BlockPos(5, 2, 2),
+				new BlockPos(5, 2, 3) })
+				h.setBlock(c, net.minecraft.world.level.block.Block.updateFromNeighbourShapes(h.getBlockState(c), h.getLevel(), h.absolutePos(c)));
 			return new Rig(h, (PatternProviderBlockEntity) h.getBlockEntity(PROVIDER));
 		}
 
@@ -99,7 +108,7 @@ public class OrderGameTests {
 			Container c = chest();
 			for (int i = 0; i < c.getContainerSize() && count > 0; i++) {
 				if (c.getItem(i).isEmpty()) {
-					int n = Math.min(count, item.getDefaultMaxStackSize());
+					int n = Math.min(count, item.getMaxStackSize());
 					c.setItem(i, new ItemStack(item, n));
 					count -= n;
 				}
@@ -168,14 +177,14 @@ public class OrderGameTests {
 		PatternProviderBlockEntity be = new PatternProviderBlockEntity(BlockPos.ZERO, ProviderContent.PROVIDER.get().defaultBlockState());
 		be.patterns[0].mode = Pattern.Mode.MECHANICAL; // what a client still shows
 		PatternProviderBlockEntity fresh = new PatternProviderBlockEntity(BlockPos.ZERO, ProviderContent.PROVIDER.get().defaultBlockState());
-		be.readPatterns(fresh.writePatterns(h.getLevel().registryAccess()), h.getLevel().registryAccess());
+		be.readPatterns(fresh.writePatterns());
 		h.assertTrue(be.patterns[0].mode == Pattern.Mode.PROCESSING, "an empty Processing pattern must load as Processing");
 		h.succeed();
 	}
 
 	/**
 	 * Results do not have to come back through the provider: with Pull off, the "machine" (a chest here) hands the
-	 * result to the storage some other way, as a chute into an Inventory Interface would, and the order still
+	 * result to the storage some other way, as a chute into an Inventory Cable Connector would, and the order still
 	 * completes, counting each result once.
 	 */
 	@GameTest(template = T, timeoutTicks = 1200)
@@ -199,8 +208,8 @@ public class OrderGameTests {
 		h.succeedWhen(() -> {
 			h.assertTrue(order[0] != null, "not ordered yet");
 			h.assertTrue(order[0].state == CraftOrder.State.DONE, "order not done: " + order[0].status.getString());
-			h.assertValueEqual(order[0].delivered(), 3, "delivered");
-			h.assertValueEqual(rig.count(Items.LIGHTNING_ROD), 3, "rods");
+			eq(h, order[0].delivered(), 3, "delivered");
+			eq(h, rig.count(Items.LIGHTNING_ROD), 3, "rods");
 		});
 	}
 
@@ -231,8 +240,8 @@ public class OrderGameTests {
 			h.assertTrue(order[0] != null, "ingot never listed as craftable");
 			h.assertTrue(order[0].state == CraftOrder.State.DONE, "order not done: " + order[0].status.getString() + " ingots="
 				+ rig.count(Items.IRON_INGOT) + " raw=" + rig.count(Items.RAW_IRON));
-			h.assertValueEqual(rig.count(Items.IRON_INGOT), 2, "ingots");
-			h.assertValueEqual(rig.count(Items.RAW_IRON), 2, "raw iron left");
+			eq(h, rig.count(Items.IRON_INGOT), 2, "ingots");
+			eq(h, rig.count(Items.RAW_IRON), 2, "raw iron left");
 		});
 	}
 
@@ -252,9 +261,9 @@ public class OrderGameTests {
 		h.succeedWhen(() -> {
 			h.assertTrue(order[0] != null, "chest never listed as craftable");
 			h.assertTrue(order[0].state == CraftOrder.State.DONE, "order not done: " + order[0].status.getString());
-			h.assertValueEqual(rig.count(Items.CHEST), 1, "chests");
-			h.assertValueEqual(rig.count(Items.OAK_LOG), 1, "logs left");
-			h.assertValueEqual(rig.count(Items.OAK_PLANKS), 0, "planks left");
+			eq(h, rig.count(Items.CHEST), 1, "chests");
+			eq(h, rig.count(Items.OAK_LOG), 1, "logs left");
+			eq(h, rig.count(Items.OAK_PLANKS), 0, "planks left");
 		});
 	}
 
@@ -272,7 +281,7 @@ public class OrderGameTests {
 				placedAt[0] = h.getTick();
 			}
 			if (order[0] != null && !refilled[0] && h.getTick() - placedAt[0] > 60) {
-				h.assertValueEqual(order[0].top().batchesSent, 0, "sent without ingredients");
+				eq(h, order[0].top().batchesSent, 0, "sent without ingredients");
 				h.assertTrue(order[0].status.getString().contains("Oak Log"), "status should name the log: " + order[0].status.getString());
 				refilled[0] = true;
 				rig.put(Items.OAK_LOG, 1);
@@ -281,7 +290,7 @@ public class OrderGameTests {
 		h.succeedWhen(() -> {
 			h.assertTrue(refilled[0], "not refilled yet");
 			h.assertTrue(order[0].state == CraftOrder.State.DONE, "order not done: " + order[0].status.getString());
-			h.assertValueEqual(rig.count(Items.OAK_PLANKS), 4, "planks");
+			eq(h, rig.count(Items.OAK_PLANKS), 4, "planks");
 		});
 	}
 
@@ -299,12 +308,12 @@ public class OrderGameTests {
 			Planner.Plan plan = Planner.plan(rig.terminalNetworks(), new ItemStack(Items.CHEST), 2);
 			h.assertTrue(plan.craftable(), "not craftable");
 			List<OrderStep> steps = plan.steps();
-			h.assertValueEqual(steps.size(), 2, "steps");
+			eq(h, steps.size(), 2, "steps");
 			h.assertTrue(steps.get(0).output.is(Items.OAK_PLANKS), "planks must come first");
 			// 16 planks needed, 2 in stock: 14 more = 4 batches of 4 from 4 logs, but only 3 logs: 1 missing
-			h.assertValueEqual(steps.get(0).batchesTotal, 4, "plank batches");
-			h.assertValueEqual(steps.get(1).batchesTotal, 2, "chest batches");
-			h.assertValueEqual(plan.missing().getOrDefault(new ItemStack(Items.OAK_LOG), 0), 1, "missing logs");
+			eq(h, steps.get(0).batchesTotal, 4, "plank batches");
+			eq(h, steps.get(1).batchesTotal, 2, "chest batches");
+			eq(h, plan.missing().getOrDefault(new ItemStack(Items.OAK_LOG), 0), 1, "missing logs");
 		});
 	}
 
@@ -318,14 +327,14 @@ public class OrderGameTests {
 			CraftOrder o = rig.order(Items.IRON_INGOT, 5);
 			o.top().batchesSent = 3;
 			o.top().arrived = 2;
-			CompoundTag tag = rig.orders().save(new CompoundTag(), h.getLevel().registryAccess());
-			OrderManager loaded = OrderManager.load(tag, h.getLevel().registryAccess());
+			CompoundTag tag = rig.orders().save(new CompoundTag());
+			OrderManager loaded = OrderManager.load(tag);
 			CraftOrder back = loaded.all().stream().filter(x -> x.id == o.id).findFirst().orElseThrow();
-			h.assertValueEqual(back.amount, 5, "amount");
+			eq(h, back.amount, 5, "amount");
 			h.assertTrue(back.item.is(Items.IRON_INGOT), "item");
-			h.assertValueEqual(back.top().batchesSent, 3, "sent");
-			h.assertValueEqual(back.top().arrived, 2, "arrived");
-			h.assertValueEqual(back.top().source, o.top().source, "source");
+			eq(h, back.top().batchesSent, 3, "sent");
+			eq(h, back.top().arrived, 2, "arrived");
+			eq(h, back.top().source, o.top().source, "source");
 			rig.orders().cancel(o.id, rig.terminalNetworks(), h.getLevel().getGameTime());
 		});
 	}
@@ -334,14 +343,27 @@ public class OrderGameTests {
 	@GameTest(template = T)
 	public static void handbookRecipeKeepsCatalyst(GameTestHelper h) {
 		ItemStack provider = new ItemStack(ProviderContent.PROVIDER_ITEM.get());
-		var input = CraftingInput.of(2, 1, List.of(new ItemStack(Items.BOOK), provider));
+		var menu = new net.minecraft.world.inventory.AbstractContainerMenu(null, -1) {
+			@Override
+			public ItemStack quickMoveStack(net.minecraft.world.entity.player.Player p, int i) {
+				return ItemStack.EMPTY;
+			}
+
+			@Override
+			public boolean stillValid(net.minecraft.world.entity.player.Player p) {
+				return true;
+			}
+		};
+		var input = new net.minecraft.world.inventory.TransientCraftingContainer(menu, 2, 1);
+		input.setItem(0, new ItemStack(Items.BOOK));
+		input.setItem(1, provider);
 		var recipe = h.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, h.getLevel())
 			.orElseThrow(() -> new GameTestAssertException("no recipe for book + provider"));
-		ItemStack result = recipe.value().assemble(input, h.getLevel().registryAccess());
+		ItemStack result = recipe.assemble(input, h.getLevel().registryAccess());
 		h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(result.getItem()).toString().equals("patchouli:guide_book"),
 			"result is " + result);
-		h.assertTrue(result.getComponentsPatch().toString().contains("tomsapplicableenergies:pattern_handbook"), "book id: " + result.getComponentsPatch());
-		var remaining = recipe.value().getRemainingItems(input);
+		h.assertTrue(String.valueOf(result.getTag()).contains("tomsapplicableenergies:pattern_handbook"), "book id: " + result.getTag());
+		var remaining = recipe.getRemainingItems(input);
 		h.assertTrue(remaining.get(0).isEmpty(), "book must be used up");
 		h.assertTrue(remaining.get(1).is(ProviderContent.PROVIDER_ITEM.get()), "provider must stay, got " + remaining.get(1));
 		h.succeed();

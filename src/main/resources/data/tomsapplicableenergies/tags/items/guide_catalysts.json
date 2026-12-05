@@ -1,0 +1,8 @@
+{
+  "values": [
+    "tomsapplicableenergies:pattern_provider",
+    "toms_storage:ts.storage_terminal",
+    "toms_storage:ts.crafting_terminal",
+    "toms_storage:ts.inventory_cable_connector"
+  ]
+}

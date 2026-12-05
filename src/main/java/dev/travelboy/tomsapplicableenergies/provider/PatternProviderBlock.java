@@ -2,12 +2,15 @@ package dev.travelboy.tomsapplicableenergies.provider;
 
 import javax.annotation.Nullable;
 
-import com.mojang.serialization.MapCodec;
 import com.tom.storagemod.block.IInventoryCable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
+import java.util.ArrayList;
+import java.util.List;
+
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -35,16 +38,10 @@ public class PatternProviderBlock extends BaseEntityBlock implements IInventoryC
 	public static final DirectionProperty FACING = BlockStateProperties.FACING;
 	/** What the provider's patterns do, shown on the back of the block. */
 	public static final EnumProperty<ProviderMode> MODE = EnumProperty.create("mode", ProviderMode.class);
-	public static final MapCodec<PatternProviderBlock> CODEC = simpleCodec(PatternProviderBlock::new);
 
 	public PatternProviderBlock(Properties props) {
 		super(props);
 		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(MODE, ProviderMode.NONE));
-	}
-
-	@Override
-	protected MapCodec<? extends BaseEntityBlock> codec() {
-		return CODEC;
 	}
 
 	@Override
@@ -64,25 +61,35 @@ public class PatternProviderBlock extends BaseEntityBlock implements IInventoryC
 		return dir != state.getValue(FACING);
 	}
 
+	/** Tom's cable walks go on through every side except the front. */
 	@Override
-	protected RenderShape getRenderShape(BlockState state) {
+	public List<BlockPos> next(Level level, BlockState state, BlockPos pos) {
+		List<BlockPos> out = new ArrayList<>();
+		for (Direction d : Direction.values())
+			if (d != state.getValue(FACING))
+				out.add(pos.relative(d));
+		return out;
+	}
+
+	@Override
+	public RenderShape getRenderShape(BlockState state) {
 		return RenderShape.MODEL;
 	}
 
 	@Override
-	protected BlockState rotate(BlockState state, Rotation rot) {
+	public BlockState rotate(BlockState state, Rotation rot) {
 		return state.setValue(FACING, rot.rotate(state.getValue(FACING)));
 	}
 
 	@Override
-	protected BlockState mirror(BlockState state, Mirror mirror) {
+	public BlockState mirror(BlockState state, Mirror mirror) {
 		return state.rotate(mirror.getRotation(state.getValue(FACING)));
 	}
 
 	@Override
-	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
 		if (!level.isClientSide && level.getBlockEntity(pos) instanceof PatternProviderBlockEntity be && player instanceof ServerPlayer sp) {
-			sp.openMenu(be, buf -> buf.writeBlockPos(pos));
+			net.minecraftforge.network.NetworkHooks.openScreen(sp, be, buf -> buf.writeBlockPos(pos));
 		}
 		return InteractionResult.sidedSuccess(level.isClientSide);
 	}

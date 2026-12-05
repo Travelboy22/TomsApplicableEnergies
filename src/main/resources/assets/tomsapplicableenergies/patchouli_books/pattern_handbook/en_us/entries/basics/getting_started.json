@@ -28,7 +28,7 @@
     {
       "type": "patchouli:crafting",
       "recipe": "tomsapplicableenergies:pattern_handbook",
-      "text": "A book and a Pattern Provider, a Tom's terminal or an Inventory Interface. The item you use stays in the crafting grid."
+      "text": "A book and a Pattern Provider, a Tom's terminal or an Inventory Cable Connector. The item you use stays in the crafting grid."
     }
   ]
 }

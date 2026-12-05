@@ -2,15 +2,16 @@
   "required": true,
   "minVersion": "0.8",
   "package": "dev.travelboy.tomsapplicableenergies.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "tomsapplicableenergies.refmap.json",
   "mixins": [
     "StorageTerminalMenuAccessor",
-    "StorageTerminalMenuMixin"
+    "StorageTerminalMenuMixin",
+    "TaeCableConnectorAccessor",
+    "TaeConnectorSkipMixin"
   ],
   "client": [
     "client.AbstractStorageTerminalScreenMixin"
   ],
-  "injectors": {
-    "defaultRequire": 1
-  }
+  "injectors": { "defaultRequire": 1 }
 }

@@ -4,15 +4,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.CraftingContainer;
+import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
@@ -154,7 +155,7 @@ public class Pattern {
 			int amount = mode == Mode.PROCESSING ? Math.max(1, inputAmounts[i]) : 1;
 			boolean merged = false;
 			for (ItemStack s : out) {
-				if (ItemStack.isSameItemSameComponents(s, inputs[i])) {
+				if (ItemStack.isSameItemSameTags(s, inputs[i])) {
 					s.setCount(s.getCount() + amount);
 					merged = true;
 					break;
@@ -177,27 +178,40 @@ public class Pattern {
 
 	public boolean makes(ItemStack stack) {
 		for (ItemStack o : outputs)
-			if (!o.isEmpty() && ItemStack.isSameItemSameComponents(o, stack))
+			if (!o.isEmpty() && ItemStack.isSameItemSameTags(o, stack))
 				return true;
 		return false;
 	}
 
 	public boolean uses(ItemStack stack) {
 		for (ItemStack i : inputs)
-			if (!i.isEmpty() && ItemStack.isSameItemSameComponents(i, stack))
+			if (!i.isEmpty() && ItemStack.isSameItemSameTags(i, stack))
 				return true;
 		return false;
 	}
 
-	/** The 3x3 grid as a crafting input (crafting mode). */
-	public CraftingInput craftingInput() {
+	/** The 3x3 grid as a crafting input (crafting mode). Read-only: nothing may be put into it. */
+	public CraftingContainer craftingInput() {
 		NonNullList<ItemStack> grid = NonNullList.withSize(9, ItemStack.EMPTY);
 		for (int i = 0; i < SMALL; i++)
 			grid.set(i, inputs[i].copyWithCount(1));
-		return CraftingInput.of(3, 3, grid);
+		return new TransientCraftingContainer(NO_MENU, 3, 3, grid);
 	}
 
-	public Optional<RecipeHolder<CraftingRecipe>> findCraftingRecipe(Level level) {
+	/** Crafting containers need a menu to tell about changes; the grids here are never changed. */
+	private static final AbstractContainerMenu NO_MENU = new AbstractContainerMenu(null, -1) {
+		@Override
+		public ItemStack quickMoveStack(Player player, int index) {
+			return ItemStack.EMPTY;
+		}
+
+		@Override
+		public boolean stillValid(Player player) {
+			return false;
+		}
+	};
+
+	public Optional<CraftingRecipe> findCraftingRecipe(Level level) {
 		return level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, craftingInput(), level);
 	}
 
@@ -210,7 +224,7 @@ public class Pattern {
 			outputAmounts[i] = 0;
 		}
 		findCraftingRecipe(level).ifPresent(r -> {
-			ItemStack result = r.value().assemble(craftingInput(), level.registryAccess());
+			ItemStack result = r.assemble(craftingInput(), level.registryAccess());
 			if (!result.isEmpty()) {
 				outputs[0] = result.copyWithCount(1);
 				outputAmounts[0] = result.getCount();
@@ -218,26 +232,26 @@ public class Pattern {
 		});
 	}
 
-	public CompoundTag save(HolderLookup.Provider reg) {
+	public CompoundTag save() {
 		CompoundTag t = new CompoundTag();
 		t.putString("Mode", mode.name());
-		t.put("In", saveList(inputs, inputAmounts, reg));
-		t.put("Out", saveList(outputs, outputAmounts, reg));
+		t.put("In", saveList(inputs, inputAmounts));
+		t.put("Out", saveList(outputs, outputAmounts));
 		return t;
 	}
 
-	public void load(CompoundTag t, HolderLookup.Provider reg) {
+	public void load(CompoundTag t) {
 		clear();
 		try {
 			mode = Mode.valueOf(t.getString("Mode"));
 		} catch (IllegalArgumentException e) {
 			mode = Mode.PROCESSING;
 		}
-		loadList(t.getList("In", Tag.TAG_COMPOUND), inputs, inputAmounts, reg);
-		loadList(t.getList("Out", Tag.TAG_COMPOUND), outputs, outputAmounts, reg);
+		loadList(t.getList("In", Tag.TAG_COMPOUND), inputs, inputAmounts);
+		loadList(t.getList("Out", Tag.TAG_COMPOUND), outputs, outputAmounts);
 	}
 
-	private static ListTag saveList(ItemStack[] items, int[] amounts, HolderLookup.Provider reg) {
+	private static ListTag saveList(ItemStack[] items, int[] amounts) {
 		ListTag list = new ListTag();
 		for (int i = 0; i < items.length; i++) {
 			if (items[i].isEmpty())
@@ -245,19 +259,19 @@ public class Pattern {
 			CompoundTag e = new CompoundTag();
 			e.putInt("Slot", i);
 			e.putInt("Amount", amounts[i]);
-			e.put("Item", items[i].copyWithCount(1).save(reg));
+			e.put("Item", items[i].copyWithCount(1).save(new CompoundTag()));
 			list.add(e);
 		}
 		return list;
 	}
 
-	private static void loadList(ListTag list, ItemStack[] items, int[] amounts, HolderLookup.Provider reg) {
+	private static void loadList(ListTag list, ItemStack[] items, int[] amounts) {
 		for (Tag tag : list) {
 			CompoundTag e = (CompoundTag) tag;
 			int slot = e.getInt("Slot");
 			if (slot < 0 || slot >= items.length)
 				continue;
-			ItemStack s = ItemStack.parseOptional(reg, e.getCompound("Item"));
+			ItemStack s = ItemStack.of(e.getCompound("Item"));
 			if (s.isEmpty())
 				continue;
 			items[slot] = s.copyWithCount(1);

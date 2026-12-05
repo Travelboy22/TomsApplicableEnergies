@@ -1,19 +1,19 @@
 package dev.travelboy.tomsapplicableenergies;
 
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 public final class Config {
-	public static final ModConfigSpec SPEC;
-	public static final ModConfigSpec.IntValue REQUEST_INTERVAL;
-	public static final ModConfigSpec.IntValue MAX_BATCHES_PER_REQUEST;
-	public static final ModConfigSpec.IntValue MAX_BATCHES_IN_FLIGHT;
-	public static final ModConfigSpec.IntValue MAX_CRAFTING_DEPTH;
-	public static final ModConfigSpec.IntValue MAX_ORDER_AMOUNT;
-	public static final ModConfigSpec.IntValue MAX_ORDERS_PER_NETWORK;
-	public static final ModConfigSpec.IntValue KEEP_FINISHED_TICKS;
+	public static final ForgeConfigSpec SPEC;
+	public static final ForgeConfigSpec.IntValue REQUEST_INTERVAL;
+	public static final ForgeConfigSpec.IntValue MAX_BATCHES_PER_REQUEST;
+	public static final ForgeConfigSpec.IntValue MAX_BATCHES_IN_FLIGHT;
+	public static final ForgeConfigSpec.IntValue MAX_CRAFTING_DEPTH;
+	public static final ForgeConfigSpec.IntValue MAX_ORDER_AMOUNT;
+	public static final ForgeConfigSpec.IntValue MAX_ORDERS_PER_NETWORK;
+	public static final ForgeConfigSpec.IntValue KEEP_FINISHED_TICKS;
 
 	static {
-		ModConfigSpec.Builder b = new ModConfigSpec.Builder();
+		ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
 		b.push("orders");
 		REQUEST_INTERVAL = b.comment("Ticks between ingredient requests for one crafting step of an order.")
 			.defineInRange("requestInterval", 20, 5, 1200);

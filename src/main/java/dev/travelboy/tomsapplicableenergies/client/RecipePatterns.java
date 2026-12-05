@@ -17,10 +17,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
-import net.neoforged.neoforge.network.PacketDistributor;
+import dev.travelboy.tomsapplicableenergies.net.Network;
 
 /**
  * Turns a recipe shown in JEI or EMI into a pattern: a crafting recipe that fits 3x3 becomes a Crafting pattern
@@ -30,7 +29,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class RecipePatterns {
 	private RecipePatterns() {}
 
-	private static final ResourceLocation MECHANICAL_CRAFTING = ResourceLocation.fromNamespaceAndPath("create", "mechanical_crafting");
+	private static final ResourceLocation MECHANICAL_CRAFTING = new ResourceLocation("create", "mechanical_crafting");
 
 	/**
 	 * @param inputs the recipe's inputs as the viewer shows them (one item each, with its amount), used for Processing
@@ -38,8 +37,7 @@ public final class RecipePatterns {
 	 * @return the pattern, or null when the recipe does not fit one
 	 */
 	@Nullable
-	public static Pattern from(@Nullable RecipeHolder<?> holder, List<ItemStack> inputs, List<ItemStack> outputs, RegistryAccess reg) {
-		Recipe<?> recipe = holder == null ? null : holder.value();
+	public static Pattern from(@Nullable Recipe<?> recipe, List<ItemStack> inputs, List<ItemStack> outputs, RegistryAccess reg) {
 		boolean mechanical = recipe != null && MECHANICAL_CRAFTING.equals(BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType()));
 		if (recipe instanceof ShapedRecipe shaped && (mechanical || recipe.getType() == RecipeType.CRAFTING)) {
 			int w = shaped.getWidth(), h = shaped.getHeight();
@@ -109,7 +107,7 @@ public final class RecipePatterns {
 				continue;
 			ItemStack found = null;
 			for (ItemStack o : out)
-				if (ItemStack.isSameItemSameComponents(o, s))
+				if (ItemStack.isSameItemSameTags(o, s))
 					found = o;
 			if (found != null)
 				found.grow(s.getCount());
@@ -133,7 +131,7 @@ public final class RecipePatterns {
 		Minecraft mc = Minecraft.getInstance();
 		if (s == null || mc.level == null)
 			return false;
-		PacketDistributor.sendToServer(new PatternFill(s.getMenu().pos, s.selected, p.save(mc.level.registryAccess())));
+		Network.sendToServer(new PatternFill(s.getMenu().pos, s.selected, p.save()));
 		return true;
 	}
 }

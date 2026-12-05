@@ -1,12 +1,12 @@
 {
   "name": "The Inventory Connector",
-  "icon": "toms_storage:inventory_connector",
+  "icon": "toms_storage:ts.inventory_connector",
   "category": "tomsapplicableenergies:toms_storage",
   "sortnum": 0,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "toms_storage:inventory_connector",
+      "item": "toms_storage:ts.inventory_connector",
       "text": "The Inventory Connector is the heart of a Tom's storage. Every chest, barrel or other inventory touching it becomes part of one big storage."
     },
     {

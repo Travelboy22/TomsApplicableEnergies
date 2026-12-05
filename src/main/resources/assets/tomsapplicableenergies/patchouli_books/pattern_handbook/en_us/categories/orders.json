@@ -1,6 +1,6 @@
 {
   "name": "Ordering",
   "description": "Placing orders and following them. Entries open up as you use the system.",
-  "icon": "toms_storage:storage_terminal",
+  "icon": "toms_storage:ts.storage_terminal",
   "sortnum": 4
 }

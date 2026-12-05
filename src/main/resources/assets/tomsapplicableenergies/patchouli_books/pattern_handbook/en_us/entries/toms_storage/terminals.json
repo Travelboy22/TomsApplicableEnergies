@@ -1,17 +1,17 @@
 {
   "name": "Terminals",
-  "icon": "toms_storage:storage_terminal",
+  "icon": "toms_storage:ts.storage_terminal",
   "category": "tomsapplicableenergies:toms_storage",
   "sortnum": 2,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "toms_storage:storage_terminal",
-      "text": "A Storage Terminal on the connector or on a cable shows every item in the storage. Click an item to take it, put items in to store them. The search box finds items by name."
+      "item": "toms_storage:ts.storage_terminal",
+      "text": "A Storage Terminal facing the connector, or facing an Inventory Cable Connector on your cables, shows every item in the storage. Click an item to take it, put items in to store them. The search box finds items by name."
     },
     {
       "type": "patchouli:spotlight",
-      "item": "toms_storage:crafting_terminal",
+      "item": "toms_storage:ts.crafting_terminal",
       "text": "The Crafting Terminal does the same and adds a crafting grid that takes ingredients straight from the storage."
     },
     {

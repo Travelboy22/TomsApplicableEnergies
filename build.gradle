@@ -1,13 +1,13 @@
 plugins {
     id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.149'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.149'
 }
 
 version = "${mod_version}+${minecraft_version}"
 group = 'dev.travelboy.tomsapplicableenergies'
 base.archivesName = mod_id
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 sourceSets {
     // Dev-only GameTests (runGameTestServer); never part of the mod jar.
@@ -15,6 +15,11 @@ sourceSets {
         compileClasspath += main.compileClasspath + main.output
         runtimeClasspath += main.runtimeClasspath + main.output
     }
+}
+
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
 }
 
 repositories {
@@ -28,65 +33,68 @@ repositories {
             includeGroup 'dev.engine-room.vanillin'
         }
     }
-    // Registrate (bundled inside Create's jar at runtime)
+    // Registrate (bundled inside Create's jar in normal installs)
     exclusiveContent {
-        forRepository { maven { name = 'Registrate'; url = 'https://mvn.devos.one/snapshots' } }
+        forRepository { maven { name = 'Registrate'; url = 'https://maven.tterrag.com' } }
         filter { includeGroup 'com.tterrag.registrate' }
     }
-    // Tom's Simple Storage
+    // Tom's Simple Storage, Patchouli, JEI, EMI
     exclusiveContent {
         forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
         filter { includeGroup 'maven.modrinth' }
     }
 }
 
-// Dev-only runtime mods (Create for the showcase and tests, Patchouli for the book): never a dependency of the jar
-configurations {
-    localRuntime
-    runtimeClasspath.extendsFrom localRuntime
-}
-
 dependencies {
-    implementation "maven.modrinth:toms-storage:${toms_storage_version}"
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    // MixinExtras: compiled against here; at runtime Create's jar provides it
+    compileOnly "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
+    annotationProcessor "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
+    // mod* configurations remap the SRG-named jars to the dev mappings
+    modImplementation "maven.modrinth:toms-storage:${toms_storage_version}"
     // Create is optional: with it the provider fills basins and mechanical crafters through Create's handlers.
     // Compiled against, and on the dev runtime for the showcase and tests, but never required.
-    compileOnly("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
-    compileOnly "dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}"
-    compileOnly "com.tterrag.registrate:Registrate:${registrate_version}"
+    modCompileOnly("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
+    modCompileOnly "dev.engine-room.flywheel:flywheel-forge-api-${minecraft_version}:${flywheel_version}"
+    modCompileOnly "com.tterrag.registrate:Registrate:${registrate_version}"
     // Create's block entities extend Ponder classes, so code touching them needs Ponder to compile
-    compileOnly "net.createmod.ponder:ponder-neoforge:${ponder_version}"
+    modCompileOnly "net.createmod.ponder:Ponder-Forge-${minecraft_version}:${ponder_version}"
     // -PnoCreate=true runs the game and tests without Create, to check the mod works alone
     if (!(project.hasProperty('noCreate') && project.noCreate == 'true')) {
-        localRuntime("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
-        localRuntime "net.createmod.ponder:ponder-neoforge:${ponder_version}"
-        localRuntime "dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}"
-        localRuntime "com.tterrag.registrate:Registrate:${registrate_version}"
+        modRuntimeOnly("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
+        modRuntimeOnly "net.createmod.ponder:Ponder-Forge-${minecraft_version}:${ponder_version}"
+        modRuntimeOnly "dev.engine-room.flywheel:flywheel-forge-${minecraft_version}:${flywheel_version}"
+        modRuntimeOnly "com.tterrag.registrate:Registrate:${registrate_version}"
     }
+    // Create and Flywheel use MixinExtras; Forge 1.20.1 does not ship it, Create's normal jar bundles it
+    runtimeOnly "io.github.llamalad7:mixinextras-forge:${mixinextras_version}"
     // Patchouli: needed at runtime for the guide book (a data-only book; no code uses its API)
-    localRuntime "maven.modrinth:patchouli:${patchouli_version}"
+    modRuntimeOnly "maven.modrinth:patchouli:${patchouli_version}"
     // JEI and EMI: optional. Items drag from either onto pattern cells, and their recipes move into a pattern.
-    compileOnly "maven.modrinth:jei:${jei_version}"
-    compileOnly "maven.modrinth:emi:${emi_version}"
+    modCompileOnly "maven.modrinth:jei:${jei_version}"
+    modCompileOnly "maven.modrinth:emi:${emi_version}"
     // -Pviewer=jei or -Pviewer=emi puts one of them in the dev game
     if (project.hasProperty('viewer') && project.viewer == 'jei') {
-        localRuntime "maven.modrinth:jei:${jei_version}"
-        localRuntime "maven.modrinth:mezzconfig:${mezzconfig_version}"
+        modRuntimeOnly "maven.modrinth:jei:${jei_version}"
+        modRuntimeOnly "maven.modrinth:mezzconfig:${mezzconfig_version}"
     }
     if (project.hasProperty('viewer') && project.viewer == 'emi')
-        localRuntime "maven.modrinth:emi:${emi_version}"
+        modRuntimeOnly "maven.modrinth:emi:${emi_version}"
 }
 
-neoForge {
-    version = project.neo_version
+legacyForge {
+    version = project.forge_version
     addModdingDependenciesTo sourceSets.gametest
 
     runs {
         client { client() }
-        server { server(); programArgument '--nogui'; gameDirectory = project.file('run-server') }
+        // tae_dev.mixins.json (gametest source set): works around a dev-only Forge check in Tom's Storage, see TomsStorageModDevMixin
+        server { server(); programArgument '--nogui'; programArguments.addAll('--mixin.config', 'tae_dev.mixins.json'); gameDirectory = project.file('run-server') }
         gameTestServer {
             type = 'gameTestServer'
             sourceSet = sourceSets.gametest
-            systemProperty 'neoforge.enabledGameTestNamespaces', 'tomsapplicableenergies'
+            programArguments.addAll('--mixin.config', 'tae_dev.mixins.json')
+            systemProperty 'forge.enabledGameTestNamespaces', 'tomsapplicableenergies'
         }
         configureEach { logLevel = org.slf4j.event.Level.INFO }
     }
@@ -102,7 +110,13 @@ neoForge {
 tasks.named('processResources', ProcessResources).configure {
     def props = [mod_version: mod_version]
     inputs.properties props
-    filesMatching('META-INF/neoforge.mods.toml') { expand props }
+    filesMatching('META-INF/mods.toml') { expand props }
+}
+
+jar {
+    manifest {
+        attributes('Implementation-Version': project.version, 'MixinConfigs': "${mod_id}.mixins.json")
+    }
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
@@ -120,5 +134,8 @@ tasks.register('devJar', Jar) {
     from sourceSets.main.output
     from sourceSets.gametest.output
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes('Implementation-Version': project.version, 'MixinConfigs': "${mod_id}.mixins.json")
+    }
     dependsOn tasks.named('processResources'), tasks.named('gametestClasses')
 }

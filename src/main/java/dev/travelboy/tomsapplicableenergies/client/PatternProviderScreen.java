@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
+import dev.travelboy.tomsapplicableenergies.net.Network;
 import dev.travelboy.tomsapplicableenergies.provider.Pattern;
 import dev.travelboy.tomsapplicableenergies.provider.PatternProviderBlockEntity;
 import dev.travelboy.tomsapplicableenergies.provider.PatternProviderMenu;
@@ -20,7 +21,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Edits the provider's patterns. Pattern cells are ghost slots: click with an item to set it, click with an empty
@@ -95,7 +95,7 @@ public class PatternProviderScreen extends AbstractContainerScreen<PatternProvid
 	}
 
 	void send(int op, int slot, ItemStack stack, int amount) {
-		PacketDistributor.sendToServer(new ProviderEdit(menu.pos, op, selected, slot, stack, amount));
+		Network.sendToServer(new ProviderEdit(menu.pos, op, selected, slot, stack, amount));
 	}
 
 	private static String modeKey(Pattern.Mode mode) {
@@ -224,6 +224,7 @@ public class PatternProviderScreen extends AbstractContainerScreen<PatternProvid
 
 	@Override
 	public void render(GuiGraphics g, int mx, int my, float partial) {
+		renderBackground(g);
 		super.render(g, mx, my, partial);
 		renderTooltip(g, mx, my);
 		Pattern p = pattern();
@@ -362,7 +363,7 @@ public class PatternProviderScreen extends AbstractContainerScreen<PatternProvid
 	}
 
 	@Override
-	public boolean mouseScrolled(double mx, double my, double sx, double sy) {
+	public boolean mouseScrolled(double mx, double my, double sy) {
 		Pattern p = pattern();
 		if (p != null && sy != 0) {
 			int d = sy > 0 ? 1 : -1;
@@ -379,6 +380,6 @@ public class PatternProviderScreen extends AbstractContainerScreen<PatternProvid
 						return true;
 					}
 		}
-		return super.mouseScrolled(mx, my, sx, sy);
+		return super.mouseScrolled(mx, my, sy);
 	}
 }

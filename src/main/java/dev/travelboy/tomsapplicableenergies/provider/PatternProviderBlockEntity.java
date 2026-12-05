@@ -6,8 +6,7 @@ import java.util.UUID;
 
 import javax.annotation.Nullable;
 
-import com.tom.storagemod.block.entity.IInventoryConnector;
-import com.tom.storagemod.inventory.IInventoryAccess;
+import com.tom.storagemod.tile.InventoryConnectorBlockEntity;
 
 import dev.travelboy.tomsapplicableenergies.api.FireResult;
 import dev.travelboy.tomsapplicableenergies.order.OrderManager;
@@ -18,10 +17,7 @@ import dev.travelboy.tomsapplicableenergies.toms.TerminalLinks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -33,16 +29,16 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.items.IItemHandler;
 
 /**
  * Holds up to 9 patterns. When an order runs one of them, the provider takes the ingredients straight out of the
@@ -59,13 +55,14 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 	public boolean blocking = false;
 
 	@Nullable
-	private IInventoryConnector connector;
+	private InventoryConnectorBlockEntity connector;
 	@Nullable
 	private UUID storageId;
 	private int ticks;
 	/** Items crafted on the spot during a push: reported to orders on the next tick, after the batch is counted. */
 	private final List<ItemStack> pendingArrivals = new ArrayList<>();
 	public final IItemHandler inserter = new Inserter();
+	private LazyOptional<IItemHandler> inserterCap = LazyOptional.of(() -> inserter);
 
 	public PatternProviderBlockEntity(BlockPos pos, BlockState state) {
 		super(ProviderContent.PROVIDER_BE.get(), pos, state);
@@ -119,7 +116,7 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 	private void refreshConnector() {
 		connector = null;
 		storageId = null;
-		for (IInventoryConnector c : TerminalLinks.connectorsFor(level, worldPosition)) {
+		for (InventoryConnectorBlockEntity c : TerminalLinks.connectorsFor(level, worldPosition)) {
 			connector = c;
 			storageId = StorageNetworks.idOf(c);
 			break;
@@ -134,11 +131,8 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 	}
 
 	@Nullable
-	private IInventoryAccess access() {
-		IInventoryConnector c = connector;
-		if (c == null || ((BlockEntity) c).isRemoved() || !c.hasConnectedInventories())
-			return null;
-		return c.getMergedHandler();
+	private IItemHandler access() {
+		return StorageNetworks.access(connector);
 	}
 
 	public Direction facing() {
@@ -151,7 +145,14 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 
 	@Nullable
 	private IItemHandler targetItems() {
-		return level.getCapability(Capabilities.ItemHandler.BLOCK, targetPos(), null);
+		return itemHandlerAt(targetPos(), null);
+	}
+
+	/** The item handler of the block at this position, from this side (null for any side), or null. */
+	@Nullable
+	private IItemHandler itemHandlerAt(BlockPos pos, @Nullable Direction side) {
+		BlockEntity be = level.getBlockEntity(pos);
+		return be == null ? null : be.getCapability(ForgeCapabilities.ITEM_HANDLER, side).orElse(null);
 	}
 
 	// ---------------------------------------------------------------------------------------------- order source
@@ -227,7 +228,7 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 	// ---------------------------------------------------------------------------------------------- pushing
 
 	FireResult push(Pattern p, int batches) {
-		IInventoryAccess storage = access();
+		IItemHandler storage = access();
 		if (storage == null)
 			return new FireResult.Broken("storage");
 		BlockPos tpos = targetPos();
@@ -296,31 +297,31 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 			}
 			return dev.travelboy.tomsapplicableenergies.compat.CreateUnpacking.unpack(level, tpos, target, side, items, grid, simulate);
 		}
-		IItemHandler h = level.getCapability(Capabilities.ItemHandler.BLOCK, tpos, side);
+		IItemHandler h = itemHandlerAt(tpos, side);
 		if (h == null)
 			return false;
 		if (simulate) {
 			for (ItemStack s : items)
-				if (!net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(h, s.copy(), true).isEmpty())
+				if (!net.minecraftforge.items.ItemHandlerHelper.insertItemStacked(h, s.copy(), true).isEmpty())
 					return false;
 			return true;
 		}
 		for (ItemStack s : items)
-			net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(h, s.copy(), false);
+			net.minecraftforge.items.ItemHandlerHelper.insertItemStacked(h, s.copy(), false);
 		return true;
 	}
 
-	public static final boolean CREATE = net.neoforged.fml.ModList.get().isLoaded("create");
+	public static final boolean CREATE = net.minecraftforge.fml.ModList.get().isLoaded("create");
 
-	private boolean craftOnTable(Pattern p, IInventoryAccess storage, List<ItemStack> need) {
-		CraftingInput input = p.craftingInput();
-		RecipeHolder<CraftingRecipe> recipe = p.findCraftingRecipe(level).orElse(null);
+	private boolean craftOnTable(Pattern p, IItemHandler storage, List<ItemStack> need) {
+		CraftingContainer input = p.craftingInput();
+		CraftingRecipe recipe = p.findCraftingRecipe(level).orElse(null);
 		if (recipe == null)
 			return false;
-		ItemStack result = recipe.value().assemble(input, level.registryAccess());
+		ItemStack result = recipe.assemble(input, level.registryAccess());
 		if (result.isEmpty())
 			return false;
-		NonNullList<ItemStack> remaining = recipe.value().getRemainingItems(input);
+		NonNullList<ItemStack> remaining = recipe.getRemainingItems(input);
 		List<ItemStack> taken = take(storage, need);
 		if (taken == null)
 			return false;
@@ -337,7 +338,7 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 
 	/** Takes exactly these stacks out of storage, or nothing (returning what was taken) if one runs short. */
 	@Nullable
-	private static List<ItemStack> take(IInventoryAccess storage, List<ItemStack> need) {
+	private static List<ItemStack> take(IItemHandler storage, List<ItemStack> need) {
 		List<ItemStack> taken = new ArrayList<>();
 		for (ItemStack s : need) {
 			ItemStack got = extract(storage, s, s.getCount());
@@ -356,12 +357,12 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 	 * Takes up to {@code amount} of this item out of the storage through its live item handler (the same view the
 	 * count uses), so a count and the take that follows always agree.
 	 */
-	private static ItemStack extract(IInventoryAccess storage, ItemStack item, int amount) {
-		IItemHandler h = storage.getPlatformHandler();
+	private static ItemStack extract(IItemHandler storage, ItemStack item, int amount) {
+		IItemHandler h = storage;
 		ItemStack out = ItemStack.EMPTY;
 		for (int i = 0; i < h.getSlots() && amount > 0; i++) {
 			ItemStack in = h.getStackInSlot(i);
-			if (!ItemStack.isSameItemSameComponents(in, item))
+			if (!ItemStack.isSameItemSameTags(in, item))
 				continue;
 			ItemStack got = h.extractItem(i, Math.min(amount, in.getCount()), false);
 			if (got.isEmpty())
@@ -376,11 +377,11 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 	}
 
 	/** Puts a stack into the storage through its live item handler; returns what did not fit. */
-	private static ItemStack insert(IInventoryAccess storage, ItemStack stack, boolean simulate) {
-		return net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(storage.getPlatformHandler(), stack, simulate);
+	private static ItemStack insert(IItemHandler storage, ItemStack stack, boolean simulate) {
+		return net.minecraftforge.items.ItemHandlerHelper.insertItemStacked(storage, stack, simulate);
 	}
 
-	private static void giveBack(IInventoryAccess storage, ItemStack stack) {
+	private static void giveBack(IItemHandler storage, ItemStack stack) {
 		while (!stack.isEmpty()) {
 			ItemStack part = stack.split(Math.min(stack.getCount(), stack.getMaxStackSize()));
 			ItemStack rest = insert(storage, part, false);
@@ -426,8 +427,8 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 	 * of the input slot.
 	 */
 	private void pullResults() {
-		IInventoryAccess storage = access();
-		IItemHandler h = level.getCapability(Capabilities.ItemHandler.BLOCK, targetPos(), Direction.DOWN);
+		IItemHandler storage = access();
+		IItemHandler h = itemHandlerAt(targetPos(), Direction.DOWN);
 		if (h == null)
 			h = targetItems();
 		if (storage == null || h == null)
@@ -476,7 +477,7 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 		public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
 			if (level == null || level.isClientSide || stack.isEmpty())
 				return stack;
-			IInventoryAccess storage = access();
+			IItemHandler storage = access();
 			if (storage == null)
 				return stack;
 			if (simulate)
@@ -536,14 +537,14 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 
 	// ---------------------------------------------------------------------------------------------- saving
 
-	public CompoundTag writePatterns(HolderLookup.Provider reg) {
+	public CompoundTag writePatterns() {
 		CompoundTag t = new CompoundTag();
 		ListTag list = new ListTag();
 		for (int i = 0; i < PATTERNS; i++) {
 			// an empty pattern is still saved when its mode was changed, or the mode would be lost
 			if (patterns[i].isDefault())
 				continue;
-			CompoundTag e = patterns[i].save(reg);
+			CompoundTag e = patterns[i].save();
 			e.putInt("Index", i);
 			list.add(e);
 		}
@@ -553,7 +554,7 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 		return t;
 	}
 
-	public void readPatterns(CompoundTag t, HolderLookup.Provider reg) {
+	public void readPatterns(CompoundTag t) {
 		// a pattern missing from the data is a default one: reset its mode too, or a client would keep showing the
 		// old mode after the pattern was switched back to an empty Processing pattern
 		for (Pattern p : patterns) {
@@ -564,23 +565,23 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 			CompoundTag e = (CompoundTag) tag;
 			int i = e.getInt("Index");
 			if (i >= 0 && i < PATTERNS)
-				patterns[i].load(e, reg);
+				patterns[i].load(e);
 		}
 		pullResults = !t.contains("Pull") || t.getBoolean("Pull");
 		blocking = t.getBoolean("Blocking");
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-		super.saveAdditional(tag, reg);
-		tag.put(DATA_KEY, writePatterns(reg));
+	protected void saveAdditional(CompoundTag tag) {
+		super.saveAdditional(tag);
+		tag.put(DATA_KEY, writePatterns());
 		tag.putIntArray("CrafterShape", new int[] { crafterRows, crafterCols, crafterRect ? 1 : 0 });
 	}
 
 	@Override
-	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider reg) {
-		super.loadAdditional(tag, reg);
-		readPatterns(tag.getCompound(DATA_KEY), reg);
+	public void load(CompoundTag tag) {
+		super.load(tag);
+		readPatterns(tag.getCompound(DATA_KEY));
 		int[] shape = tag.getIntArray("CrafterShape");
 		if (shape.length == 3) {
 			crafterRows = shape[0];
@@ -590,8 +591,8 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider reg) {
-		return saveWithoutMetadata(reg);
+	public CompoundTag getUpdateTag() {
+		return saveWithoutMetadata();
 	}
 
 	@Override
@@ -599,32 +600,27 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 		return ClientboundBlockEntityDataPacket.create(this);
 	}
 
-	/** Keeps the patterns on the item when the block is broken (see the loot table). */
+	// The patterns stay on the item when the block is broken: the loot table copies them into the item's
+	// BlockEntityTag, which placing the block loads again.
+
+	/** Anything inserted into the provider (by a hopper, chute or crafter) goes into storage, from every side. */
 	@Override
-	protected void collectImplicitComponents(DataComponentMap.Builder components) {
-		super.collectImplicitComponents(components);
-		if (level != null) {
-			CompoundTag data = new CompoundTag();
-			data.put(DATA_KEY, writePatterns(level.registryAccess()));
-			components.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
-		}
+	public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
+		if (cap == ForgeCapabilities.ITEM_HANDLER)
+			return inserterCap.cast();
+		return super.getCapability(cap, side);
 	}
 
 	@Override
-	protected void applyImplicitComponents(BlockEntity.DataComponentInput input) {
-		super.applyImplicitComponents(input);
-		CustomData data = input.get(DataComponents.CUSTOM_DATA);
-		if (data != null && level != null) {
-			CompoundTag t = data.copyTag();
-			if (t.contains(DATA_KEY))
-				readPatterns(t.getCompound(DATA_KEY), level.registryAccess());
-		}
+	public void invalidateCaps() {
+		super.invalidateCaps();
+		inserterCap.invalidate();
 	}
 
 	@Override
-	public void removeComponentsFromTag(CompoundTag tag) {
-		super.removeComponentsFromTag(tag);
-		tag.remove(DATA_KEY);
+	public void reviveCaps() {
+		super.reviveCaps();
+		inserterCap = LazyOptional.of(() -> inserter);
 	}
 
 	@Override

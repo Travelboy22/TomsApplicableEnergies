@@ -10,7 +10,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(4)4.$() The machine makes the item.$(li)$(4)5.$() The result gets back into storage: the provider pulls it out, the machine pushes it into the provider, or a chute drops it into an Inventory Interface.$(li)$(4)6.$() The order sees it arrive and counts it."
+      "text": "$(li)$(4)4.$() The machine makes the item.$(li)$(4)5.$() The result gets back into storage: the provider pulls it out, the machine pushes it into the provider, or a chute drops it into an Inventory Cable Connector.$(li)$(4)6.$() The order sees it arrive and counts it."
     },
     {
       "type": "patchouli:text",

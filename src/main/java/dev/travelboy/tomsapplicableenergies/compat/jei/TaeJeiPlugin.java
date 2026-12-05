@@ -35,7 +35,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.Recipe;
 
 /**
  * JEI: drag any item onto a pattern cell, and the transfer button on any recipe puts it into the selected pattern
@@ -45,7 +45,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 public class TaeJeiPlugin implements IModPlugin {
 	@Override
 	public ResourceLocation getPluginUid() {
-		return ResourceLocation.fromNamespaceAndPath(TomsApplicableEnergies.MOD_ID, "jei");
+		return new ResourceLocation(TomsApplicableEnergies.MOD_ID, "jei");
 	}
 
 	@Override
@@ -108,7 +108,7 @@ public class TaeJeiPlugin implements IModPlugin {
 			boolean maxTransfer, boolean doTransfer) {
 			if (RecipePatterns.openScreen() == null)
 				return helper.createUserErrorWithTooltip(Component.translatable("tomsapplicableenergies.provider.transfer.no_provider"));
-			Pattern p = RecipePatterns.from(recipe instanceof RecipeHolder<?> h ? h : null, items(slots, RecipeIngredientRole.INPUT),
+			Pattern p = RecipePatterns.from(recipe instanceof Recipe<?> r ? r : null, items(slots, RecipeIngredientRole.INPUT),
 				items(slots, RecipeIngredientRole.OUTPUT), Minecraft.getInstance().level.registryAccess());
 			if (p == null)
 				return helper.createUserErrorWithTooltip(Component.translatable("tomsapplicableenergies.provider.transfer.too_big"));

@@ -1,0 +1,24 @@
+{
+  "parent": "tomsapplicableenergies:root",
+  "display": {
+    "icon": {
+      "item": "toms_storage:ts.storage_terminal"
+    },
+    "title": {
+      "translate": "advancements.tomsapplicableenergies.terminal_linked.title"
+    },
+    "description": {
+      "translate": "advancements.tomsapplicableenergies.terminal_linked.description"
+    },
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "event": {
+      "trigger": "tomsapplicableenergies:logistics",
+      "conditions": {
+        "event": "terminal_linked"
+      }
+    }
+  }
+}

@@ -1,17 +1,17 @@
 {
-  "name": "Inventory Interface",
-  "icon": "toms_storage:inventory_interface",
+  "name": "Inventory Cable Connector",
+  "icon": "toms_storage:ts.inventory_cable_connector",
   "category": "tomsapplicableenergies:toms_storage",
   "sortnum": 3,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "toms_storage:inventory_interface",
-      "text": "An Inventory Interface on your cables acts like one giant chest that holds your whole storage. Hoppers, chutes and pipes from other mods can use your storage through it."
+      "item": "toms_storage:ts.inventory_cable_connector",
+      "text": "An Inventory Cable Connector on your cables shows your whole storage to the block it faces, like one giant chest. Hoppers, chutes and pipes from other mods can use your storage through it."
     },
     {
       "type": "patchouli:text",
-      "text": "Pattern Providers do not need one: they reach the storage over the cables by themselves.$(br2)An interface is handy as an extra $(4)way back in$(): a chute under a furnace or beside a basin can drop results into it, and orders count them."
+      "text": "Pattern Providers do not need one: they reach the storage over the cables by themselves.$(br2)A cable connector is handy as an extra $(4)way back in$(): a chute under a furnace or beside a basin can drop results into it, and orders count them."
     }
   ]
 }

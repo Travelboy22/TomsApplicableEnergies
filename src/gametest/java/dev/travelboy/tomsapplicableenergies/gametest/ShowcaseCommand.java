@@ -14,6 +14,8 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import com.tom.storagemod.Content;
 import com.tom.storagemod.block.AbstractStorageTerminalBlock;
+import com.tom.storagemod.block.IInventoryCable;
+import com.tom.storagemod.block.InventoryCableConnectorBlock;
 
 import dev.travelboy.tomsapplicableenergies.TomsApplicableEnergies;
 import dev.travelboy.tomsapplicableenergies.provider.Pattern;
@@ -27,7 +29,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
@@ -46,9 +47,9 @@ import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
 /**
  * Dev-only {@code /taeshowcase}: clears the area around the world origin and builds a labelled factory. Tom's
@@ -57,7 +58,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * mixer. Patterns chain across stations (raw iron to ingot to nuggets to andesite alloy). Run it again to rebuild
  * everything as new.
  */
-@EventBusSubscriber(modid = TomsApplicableEnergies.MOD_ID)
+@Mod.EventBusSubscriber(modid = TomsApplicableEnergies.MOD_ID)
 public final class ShowcaseCommand {
 	private ShowcaseCommand() {}
 
@@ -98,8 +99,11 @@ public final class ShowcaseCommand {
 		set(level, p(3, 0, 0), Content.craftingTerminal.get().defaultBlockState().setValue(AbstractStorageTerminalBlock.FACING, Direction.NORTH));
 
 		// --- One cable from the connector past every station ---------------------------------------------------
-		for (int x = 3; x <= 21; x++)
+		// (on 1.20.1 a terminal faces the connector or an Inventory Cable Connector: the cable starts with one, facing
+		// the Crafting Terminal)
+		for (int x = 4; x <= 21; x++)
 			cable(level, p(x, 0, -1));
+		set(level, p(3, 0, -1), Content.invCableConnector.get().defaultBlockState().setValue(InventoryCableConnectorBlock.FACING, Direction.SOUTH));
 
 		// --- Station 1: furnace, provider on top facing down -------------------------------------------------
 		set(level, p(6, 0, -2), Blocks.FURNACE.defaultBlockState().setValue(FurnaceBlock.FACING, Direction.SOUTH));
@@ -152,11 +156,11 @@ public final class ShowcaseCommand {
 		set(level, p(18, 2, -2), AllBlocks.MECHANICAL_MIXER.getDefaultState());
 		set(level, p(19, 2, -2), AllBlocks.COGWHEEL.getDefaultState().setValue(CogWheelBlock.AXIS, Direction.Axis.Y));
 		motor(level, p(19, 3, -2), Direction.DOWN, 64);
-		// Pull is off here: the basin pours the alloy into a chute beside it, down into an Inventory Interface, and the
-		// order still sees it arrive in storage
+		// Pull is off here: the basin pours the alloy into a chute beside it, down into an Inventory Cable Connector
+		// (facing down into the ground, so it links no inventory of its own), and the order still sees it arrive in storage
 		PatternProviderBlockEntity mixer = provider(level, p(17, 0, -2), Direction.EAST, false);
 		set(level, p(19, -1, -2), AllBlocks.CHUTE.getDefaultState());
-		set(level, p(19, -2, -2), Content.invInterface.get().defaultBlockState());
+		set(level, p(19, -2, -2), Content.invCableConnector.get().defaultBlockState().setValue(InventoryCableConnectorBlock.FACING, Direction.DOWN));
 		cable(level, p(19, -2, -1));
 		cable(level, p(19, -1, -1));
 		processing(mixer.patterns[0], List.of(stack(Items.ANDESITE, 1), stack(Items.IRON_NUGGET, 1)),
@@ -199,6 +203,7 @@ public final class ShowcaseCommand {
 		wp.outputAmounts[0] = 2;
 		wheel.patternsChanged();
 
+		joinCables(level);
 		labels(level, source);
 		if (!standalone)
 			return;
@@ -252,8 +257,8 @@ public final class ShowcaseCommand {
 			"andesite and an iron nugget. The mixer",
 			"makes andesite alloy. Pull is off: the",
 			"basin pours it into the chute beside it,",
-			"down into an Inventory Interface. Results",
-			"may come back any way into storage.");
+			"down into an Inventory Cable Connector.",
+			"Results may come back any way into storage.");
 		text(quiet, 10.0, 1.4, 1.5, "3. Pattern Providers",
 			"Each provider sits on the cable and faces one",
 			"machine. Right-click one to see its patterns:",
@@ -275,7 +280,7 @@ public final class ShowcaseCommand {
 		MutableComponent c = Component.literal(title).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
 		for (String line : lines)
 			c.append(Component.literal("\n" + line).withStyle(s -> s.withBold(false).withColor(ChatFormatting.WHITE)));
-		String json = Component.Serializer.toJson(c, quiet.registryAccess());
+		String json = Component.Serializer.toJson(c);
 		Vec3 at = Vec3.atLowerCornerOf(ORIGIN).add(x, y, z);
 		run(quiet, String.format(java.util.Locale.ROOT,
 			"summon text_display %.2f %.2f %.2f {Tags:[\"%s\"],billboard:\"center\",line_width:400,see_through:0b,"
@@ -284,13 +289,9 @@ public final class ShowcaseCommand {
 	}
 
 	/** The Pattern Handbook (Patchouli is only a runtime dependency, so it is looked up by id). */
-	@SuppressWarnings("unchecked")
 	static ItemStack ledger() {
-		ItemStack book = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("patchouli", "guide_book")));
-		DataComponentType<ResourceLocation> type = (DataComponentType<ResourceLocation>) BuiltInRegistries.DATA_COMPONENT_TYPE
-			.get(ResourceLocation.fromNamespaceAndPath("patchouli", "book"));
-		if (type != null)
-			book.set(type, ResourceLocation.fromNamespaceAndPath(TomsApplicableEnergies.MOD_ID, "pattern_handbook"));
+		ItemStack book = new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation("patchouli", "guide_book")));
+		book.getOrCreateTag().putString("patchouli:book", TomsApplicableEnergies.MOD_ID + ":pattern_handbook");
 		return book;
 	}
 
@@ -375,6 +376,15 @@ public final class ShowcaseCommand {
 
 	private static void set(ServerLevel level, BlockPos pos, BlockState state) {
 		level.setBlock(pos, state, 3);
+	}
+
+	/** Blocks set here keep their default shape: join the Tom's cables up as if they had been placed by hand. */
+	private static void joinCables(ServerLevel level) {
+		for (BlockPos pos : BlockPos.betweenClosed(p(-6, -2, -8), p(30, 9, 12))) {
+			BlockState st = level.getBlockState(pos);
+			if (st.getBlock() instanceof IInventoryCable && st.getBlock() != Content.connector.get())
+				set(level, pos.immutable(), net.minecraft.world.level.block.Block.updateFromNeighbourShapes(st, level, pos));
+		}
 	}
 
 	private static void cable(ServerLevel level, BlockPos pos) {

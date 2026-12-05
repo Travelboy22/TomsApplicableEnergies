@@ -69,7 +69,7 @@ public final class Planner {
 	@Nullable
 	public static RecipeSource sourceFor(Collection<UUID> networks, ItemStack item) {
 		for (RecipeSource s : sources(networks))
-			if (ItemStack.isSameItemSameComponents(s.output(), item))
+			if (ItemStack.isSameItemSameTags(s.output(), item))
 				return s;
 		return null;
 	}

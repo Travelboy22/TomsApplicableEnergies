@@ -14,7 +14,6 @@ import dev.travelboy.tomsapplicableenergies.Config;
 import dev.travelboy.tomsapplicableenergies.api.FireResult;
 import dev.travelboy.tomsapplicableenergies.api.RecipeSource;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -35,8 +34,7 @@ public class OrderManager extends SavedData {
 
 	public static OrderManager get(MinecraftServer server) {
 		ServerLevel overworld = server.overworld();
-		OrderManager m = overworld.getDataStorage().computeIfAbsent(
-			new SavedData.Factory<>(OrderManager::new, OrderManager::load, null), NAME);
+		OrderManager m = overworld.getDataStorage().computeIfAbsent(OrderManager::load, OrderManager::new, NAME);
 		current = m;
 		return m;
 	}
@@ -142,7 +140,7 @@ public class OrderManager extends SavedData {
 					: "tomsapplicableenergies.status.gauge_unloaded", step.output.getHoverName());
 				continue;
 			}
-			if (!src.valid() || !ItemStack.isSameItemSameComponents(src.output(), step.output)) {
+			if (!src.valid() || !ItemStack.isSameItemSameTags(src.output(), step.output)) {
 				step.waiting = Component.translatable(pattern ? "tomsapplicableenergies.status.provider_changed"
 					: "tomsapplicableenergies.status.gauge_changed", step.output.getHoverName());
 				continue;
@@ -167,7 +165,7 @@ public class OrderManager extends SavedData {
 			} else if (r instanceof FireResult.Missing m && !m.missing().isEmpty()) {
 				ItemStack first = m.missing().get(0);
 				boolean beingMade = o.steps.stream().anyMatch(s -> s != step && !s.finished()
-					&& ItemStack.isSameItemSameComponents(s.output, first));
+					&& ItemStack.isSameItemSameTags(s.output, first));
 				step.waiting = Component.translatable(beingMade ? "tomsapplicableenergies.status.waiting_component"
 					: "tomsapplicableenergies.status.missing", first.getCount(), first.getHoverName());
 			} else if (r instanceof FireResult.Busy) {
@@ -204,7 +202,7 @@ public class OrderManager extends SavedData {
 				continue;
 			for (OrderStep s : o.steps)
 				if (s.inFlightItems() > 0 && s.network.equals(network)
-					&& out.stream().noneMatch(i -> ItemStack.isSameItemSameComponents(i, s.output)))
+					&& out.stream().noneMatch(i -> ItemStack.isSameItemSameTags(i, s.output)))
 					out.add(s.output);
 		}
 		return out;
@@ -220,7 +218,7 @@ public class OrderManager extends SavedData {
 	@Nullable
 	private Watch watch(UUID network, ItemStack item) {
 		for (Watch w : watches)
-			if (w.network.equals(network) && ItemStack.isSameItemSameComponents(w.item, item))
+			if (w.network.equals(network) && ItemStack.isSameItemSameTags(w.item, item))
 				return w;
 		return null;
 	}
@@ -237,7 +235,7 @@ public class OrderManager extends SavedData {
 
 	/**
 	 * Results reaching a Tom's storage count for the orders waiting on them, however they got there: pulled by a
-	 * provider, pushed into it, or dropped through any Inventory Interface by a chute or crafter. Like Create's
+	 * provider, pushed into it, or dropped through any Inventory Cable Connector by a chute or crafter. Like Create's
 	 * promises, the storage is watched for the awaited items and every increase counts as an arrival.
 	 */
 	/** Recounts the watched items of one storage; {@code report} counts increases as arrivals. */
@@ -300,7 +298,7 @@ public class OrderManager extends SavedData {
 
 	/** A finished item reached the storage of this network (seen by the watch, or another mod through the API). */
 	public static void onArrival(UUID network, ItemStack stack, int amount) {
-		count(amount, s -> s.network.equals(network) && ItemStack.isSameItemSameComponents(s.output, stack));
+		count(amount, s -> s.network.equals(network) && ItemStack.isSameItemSameTags(s.output, stack));
 	}
 
 	private static void count(int amount, Predicate<OrderStep> matches) {
@@ -325,20 +323,20 @@ public class OrderManager extends SavedData {
 	}
 
 	@Override
-	public CompoundTag save(CompoundTag tag, HolderLookup.Provider reg) {
+	public CompoundTag save(CompoundTag tag) {
 		tag.putInt("NextId", nextId);
 		ListTag list = new ListTag();
 		for (CraftOrder o : orders)
-			list.add(o.save(reg));
+			list.add(o.save());
 		tag.put("Orders", list);
 		return tag;
 	}
 
-	public static OrderManager load(CompoundTag tag, HolderLookup.Provider reg) {
+	public static OrderManager load(CompoundTag tag) {
 		OrderManager m = new OrderManager();
 		m.nextId = Math.max(1, tag.getInt("NextId"));
 		for (Tag t : tag.getList("Orders", Tag.TAG_COMPOUND)) {
-			CraftOrder o = CraftOrder.load((CompoundTag) t, reg);
+			CraftOrder o = CraftOrder.load((CompoundTag) t);
 			if (o != null)
 				m.orders.add(o);
 		}

@@ -7,7 +7,7 @@ import java.util.UUID;
 
 import javax.annotation.Nullable;
 
-import com.tom.storagemod.block.entity.IInventoryConnector;
+import com.tom.storagemod.tile.InventoryConnectorBlockEntity;
 
 import dev.travelboy.tomsapplicableenergies.api.RecipeSource;
 import dev.travelboy.tomsapplicableenergies.api.SourceProvider;
@@ -25,7 +25,7 @@ public final class PatternSources implements SourceProvider {
 	@Override
 	public Set<UUID> networksFor(Level level, BlockPos terminalPos) {
 		Set<UUID> out = new LinkedHashSet<>();
-		for (IInventoryConnector c : TerminalLinks.connectorsFor(level, terminalPos)) {
+		for (InventoryConnectorBlockEntity c : TerminalLinks.connectorsFor(level, terminalPos)) {
 			UUID id = StorageNetworks.idOf(c);
 			if (ProviderRegistry.hasProviders(id))
 				out.add(id);

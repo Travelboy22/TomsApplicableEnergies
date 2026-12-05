@@ -7,7 +7,6 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -49,13 +48,13 @@ public class OrderStep {
 		return Math.max(0, batchesSent * perBatch - arrived);
 	}
 
-	public CompoundTag save(HolderLookup.Provider reg) {
+	public CompoundTag save() {
 		CompoundTag t = new CompoundTag();
 		CompoundTag key = source.save();
 		key.putString("type", source.type());
 		t.put("Source", key);
 		t.putUUID("Network", network);
-		t.put("Output", output.save(reg));
+		t.put("Output", output.save(new CompoundTag()));
 		t.putInt("PerBatch", perBatch);
 		t.putInt("Total", batchesTotal);
 		t.putInt("Sent", batchesSent);
@@ -64,7 +63,7 @@ public class OrderStep {
 	}
 
 	@Nullable
-	public static OrderStep load(CompoundTag t, HolderLookup.Provider reg) {
+	public static OrderStep load(CompoundTag t) {
 		StepKey key = null;
 		if (t.contains("Source")) {
 			CompoundTag k = t.getCompound("Source");
@@ -74,7 +73,7 @@ public class OrderStep {
 					break;
 			}
 		}
-		ItemStack out = ItemStack.parseOptional(reg, t.getCompound("Output"));
+		ItemStack out = ItemStack.of(t.getCompound("Output"));
 		if (key == null || out.isEmpty())
 			return null;
 		OrderStep s = new OrderStep(key, t.getUUID("Network"), out, t.getInt("PerBatch"));

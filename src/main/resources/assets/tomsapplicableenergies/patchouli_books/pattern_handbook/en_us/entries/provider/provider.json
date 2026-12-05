@@ -11,7 +11,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(4)Placing:$() hold the provider and click the machine (sneak if the machine opens a screen). The provider always faces the block you clicked.$(li)The $(4)arrows$() on its sides point at that machine.$(li)The face touching the machine looks like an Inventory Interface.$(li)Cables connect to every other side."
+      "text": "$(4)Placing:$() hold the provider and click the machine (sneak if the machine opens a screen). The provider always faces the block you clicked.$(li)The $(4)arrows$() on its sides point at that machine.$(li)The face touching the machine carries the plug of an Inventory Cable Connector.$(li)Cables connect to every other side."
     },
     {
       "type": "patchouli:image",
@@ -33,7 +33,7 @@
     {
       "type": "patchouli:crafting",
       "recipe": "tomsapplicableenergies:pattern_provider",
-      "text": "Planks, Inventory Cables, Inventory Interfaces and a crafting table."
+      "text": "Planks, Inventory Cables, Inventory Cable Connectors and a crafting table."
     }
   ]
 }

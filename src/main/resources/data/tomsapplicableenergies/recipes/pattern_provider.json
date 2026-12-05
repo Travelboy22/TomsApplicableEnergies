@@ -11,17 +11,17 @@
       "tag": "minecraft:planks"
     },
     "C": {
-      "item": "toms_storage:inventory_cable"
+      "item": "toms_storage:ts.inventory_cable"
     },
     "I": {
-      "item": "toms_storage:inventory_interface"
+      "item": "toms_storage:ts.inventory_cable_connector"
     },
     "A": {
       "item": "minecraft:crafting_table"
     }
   },
   "result": {
-    "id": "tomsapplicableenergies:pattern_provider",
+    "item": "tomsapplicableenergies:pattern_provider",
     "count": 1
   }
 }

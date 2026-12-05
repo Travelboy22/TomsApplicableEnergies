@@ -32,7 +32,7 @@ public record PatternKey(ResourceKey<Level> dimension, BlockPos pos, int index) 
 
 	@Override
 	public net.minecraft.nbt.CompoundTag save() {
-		return (net.minecraft.nbt.CompoundTag) CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, this).getOrThrow();
+		return (net.minecraft.nbt.CompoundTag) CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, this).result().orElseThrow();
 	}
 
 	@Nullable

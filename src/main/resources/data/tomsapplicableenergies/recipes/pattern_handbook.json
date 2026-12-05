@@ -13,9 +13,7 @@
     "tag": "tomsapplicableenergies:guide_catalysts"
   },
   "result": {
-    "id": "patchouli:guide_book",
-    "components": {
-      "patchouli:book": "tomsapplicableenergies:pattern_handbook"
-    }
+    "item": "patchouli:guide_book",
+    "nbt": "{\"patchouli:book\":\"tomsapplicableenergies:pattern_handbook\"}"
   }
 }

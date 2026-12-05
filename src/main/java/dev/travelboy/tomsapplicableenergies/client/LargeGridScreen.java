@@ -163,6 +163,7 @@ public class LargeGridScreen extends AbstractContainerScreen<PatternProviderMenu
 
 	@Override
 	public void render(GuiGraphics g, int mx, int my, float partial) {
+		renderBackground(g);
 		super.render(g, mx, my, partial);
 		renderTooltip(g, mx, my);
 		Pattern p = pattern();
@@ -248,7 +249,7 @@ public class LargeGridScreen extends AbstractContainerScreen<PatternProviderMenu
 			if (!p.inputs[i].isEmpty())
 				parent.send(ProviderEdit.SET_INPUT, i, ItemStack.EMPTY, 0);
 		} else if (button == 0 && !carried.isEmpty() && !outside(i)) {
-			if (!ItemStack.isSameItemSameComponents(p.inputs[i], carried))
+			if (!ItemStack.isSameItemSameTags(p.inputs[i], carried))
 				parent.send(ProviderEdit.SET_INPUT, i, carried.copyWithCount(1), 1);
 		}
 	}

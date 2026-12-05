@@ -1,6 +1,6 @@
 package dev.travelboy.tomsapplicableenergies.client;
 
-import com.tom.storagemod.screen.AbstractStorageTerminalScreen;
+import com.tom.storagemod.gui.AbstractStorageTerminalScreen;
 
 import dev.travelboy.tomsapplicableenergies.TomsApplicableEnergies;
 
@@ -14,13 +14,13 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
-@EventBusSubscriber(modid = TomsApplicableEnergies.MOD_ID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = TomsApplicableEnergies.MOD_ID, value = Dist.CLIENT)
 public final class ClientEvents {
 	private ClientEvents() {}
 
@@ -29,7 +29,7 @@ public final class ClientEvents {
 	public static void onScreenInit(ScreenEvent.Init.Post event) {
 		if (!(event.getScreen() instanceof AbstractStorageTerminalScreen<?> screen))
 			return;
-		ItemStack icon = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("tomsapplicableenergies", "pattern_provider")));
+		ItemStack icon = new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation("tomsapplicableenergies", "pattern_provider")));
 		Button b = new Button(screen.getGuiLeft() - 38, screen.getGuiTop() + 5, 18, 18, Component.empty(),
 			btn -> Minecraft.getInstance().setScreen(new OrdersScreen(screen)), s -> Component.translatable("tomsapplicableenergies.orders.title")) {
 			@Override
@@ -59,7 +59,7 @@ public final class ClientEvents {
 		if (!(screen instanceof TerminalScreenAccess access))
 			return;
 		ItemStack hovered = access.tae$hoveredStack();
-		if (hovered.isEmpty() || !ItemStack.isSameItemSameComponents(hovered, event.getItemStack())
+		if (hovered.isEmpty() || !ItemStack.isSameItemSameTags(hovered, event.getItemStack())
 			|| !ClientState.isCraftable(hovered))
 			return;
 		event.getToolTip().add(Component.translatable("tomsapplicableenergies.tooltip.order").withStyle(ChatFormatting.AQUA));

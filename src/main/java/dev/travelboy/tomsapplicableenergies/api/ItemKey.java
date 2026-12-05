@@ -8,12 +8,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackLinkedSet;
 
-/** Item identity (item + components), ignoring count. */
+/** Item identity (item + NBT), ignoring count. */
 public final class ItemKey {
 	private ItemKey() {}
 
 	public static String of(ItemStack stack) {
-		return BuiltInRegistries.ITEM.getKey(stack.getItem()) + stack.getComponentsPatch().toString();
+		return BuiltInRegistries.ITEM.getKey(stack.getItem()) + (stack.hasTag() ? stack.getTag().toString() : "");
 	}
 
 	public static <V> Map<ItemStack, V> newMap() {

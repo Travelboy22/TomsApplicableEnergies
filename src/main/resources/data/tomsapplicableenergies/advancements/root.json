@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "item": "tomsapplicableenergies:pattern_provider"
+    },
+    "title": {
+      "translate": "advancements.tomsapplicableenergies.root.title"
+    },
+    "description": {
+      "translate": "advancements.tomsapplicableenergies.root.description"
+    },
+    "background": "minecraft:textures/block/spruce_planks.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "piece": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "tag": "tomsapplicableenergies:guide_catalysts"
+          }
+        ]
+      }
+    }
+  }
+}

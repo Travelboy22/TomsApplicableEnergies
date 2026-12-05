@@ -3,10 +3,11 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "particle": "toms_storage:block/inventory_block",
-    "front": "toms_storage:block/inventory_interface",
+    "front": "toms_storage:block/inventory_block",
     "side": "toms_storage:block/inventory_block",
     "arrow": "tomsapplicableenergies:block/pattern_provider_arrow",
-    "mode": "tomsapplicableenergies:block/pattern_provider_mode_none"
+    "mode": "tomsapplicableenergies:block/pattern_provider_mode_none",
+    "plug": "toms_storage:block/inv_cable_connector"
   },
   "elements": [
     {
@@ -81,6 +82,30 @@
         "south": {
           "texture": "#mode",
           "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        3,
+        -0.01
+      ],
+      "to": [
+        13,
+        13,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plug",
+          "uv": [
+            2,
+            0,
+            12,
+            10
+          ],
+          "cullface": "north"
         }
       }
     }

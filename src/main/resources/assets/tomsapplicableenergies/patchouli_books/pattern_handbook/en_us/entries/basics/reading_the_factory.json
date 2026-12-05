@@ -23,7 +23,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(4)Waiting for delivery a long time?$() Look at the machine: is the result sitting in it? Then turn on $(4)Pull$() in the provider, point the machine's output into the provider, or put a chute and an Inventory Interface under it.$(br2)$(4)Missing an item?$() Put it in storage and the order carries on by itself."
+      "text": "$(4)Waiting for delivery a long time?$() Look at the machine: is the result sitting in it? Then turn on $(4)Pull$() in the provider, point the machine's output into the provider, or put a chute and an Inventory Cable Connector under it.$(br2)$(4)Missing an item?$() Put it in storage and the order carries on by itself."
     }
   ]
 }

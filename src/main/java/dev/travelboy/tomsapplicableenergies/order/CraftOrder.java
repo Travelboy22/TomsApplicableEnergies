@@ -8,7 +8,6 @@ import java.util.UUID;
 
 import javax.annotation.Nullable;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -61,12 +60,12 @@ public class CraftOrder {
 		return steps.stream().mapToInt(s -> Math.min(s.batchesSent, s.batchesTotal)).sum();
 	}
 
-	public CompoundTag save(HolderLookup.Provider reg) {
+	public CompoundTag save() {
 		CompoundTag t = new CompoundTag();
 		t.putInt("Id", id);
 		t.putUUID("Owner", owner);
 		t.putString("OwnerName", ownerName);
-		t.put("Item", item.save(reg));
+		t.put("Item", item.save(new CompoundTag()));
 		t.putInt("Amount", amount);
 		ListTag nets = new ListTag();
 		for (UUID n : networks)
@@ -74,7 +73,7 @@ public class CraftOrder {
 		t.put("Networks", nets);
 		ListTag st = new ListTag();
 		for (OrderStep s : steps)
-			st.add(s.save(reg));
+			st.add(s.save());
 		t.put("Steps", st);
 		t.putString("State", state.name());
 		t.putLong("FinishedAt", finishedAt);
@@ -83,8 +82,8 @@ public class CraftOrder {
 	}
 
 	@Nullable
-	public static CraftOrder load(CompoundTag t, HolderLookup.Provider reg) {
-		ItemStack item = ItemStack.parseOptional(reg, t.getCompound("Item"));
+	public static CraftOrder load(CompoundTag t) {
+		ItemStack item = ItemStack.of(t.getCompound("Item"));
 		if (item.isEmpty())
 			return null;
 		Set<UUID> nets = new LinkedHashSet<>();
@@ -92,7 +91,7 @@ public class CraftOrder {
 			nets.add(NbtUtils.loadUUID(n));
 		List<OrderStep> steps = new ArrayList<>();
 		for (Tag s : t.getList("Steps", Tag.TAG_COMPOUND)) {
-			OrderStep step = OrderStep.load((CompoundTag) s, reg);
+			OrderStep step = OrderStep.load((CompoundTag) s);
 			if (step == null)
 				return null;
 			steps.add(step);

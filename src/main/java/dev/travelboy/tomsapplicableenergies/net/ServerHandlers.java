@@ -6,8 +6,8 @@ import java.util.UUID;
 
 import javax.annotation.Nullable;
 
-import com.tom.storagemod.block.entity.StorageTerminalBlockEntity;
-import com.tom.storagemod.menu.StorageTerminalMenu;
+import com.tom.storagemod.gui.StorageTerminalMenu;
+import com.tom.storagemod.tile.StorageTerminalBlockEntity;
 
 import dev.travelboy.tomsapplicableenergies.mixin.StorageTerminalMenuAccessor;
 import dev.travelboy.tomsapplicableenergies.order.CraftOrder;
@@ -18,8 +18,6 @@ import dev.travelboy.tomsapplicableenergies.toms.TerminalLinks;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public final class ServerHandlers {
 	private ServerHandlers() {}
@@ -35,23 +33,21 @@ public final class ServerHandlers {
 		return TerminalLinks.networksFor(te.getLevel(), te.getBlockPos());
 	}
 
-	public static void plan(Payloads.PlanRequest p, IPayloadContext ctx) {
-		ctx.enqueueWork(() -> {
-			ServerPlayer player = (ServerPlayer) ctx.player();
+	public static void plan(Payloads.PlanRequest p, ServerPlayer player) {
+		{
 			Set<UUID> nets = openTerminalNetworks(player);
 			if (nets == null)
 				return;
 			int amount = Math.max(1, p.amount());
 			Planner.Plan plan = Planner.plan(nets, p.item(), amount);
-			PacketDistributor.sendToPlayer(player, new Payloads.PlanView(p.item().copyWithCount(1), amount, plan.craftable(),
+			Network.sendTo(player, new Payloads.PlanView(p.item().copyWithCount(1), amount, plan.craftable(),
 				plan.steps().stream().map(s -> new Payloads.Line(s.output, s.expected())).toList(),
 				Payloads.lines(plan.uses()), Payloads.lines(plan.missing())));
-		});
+		}
 	}
 
-	public static void place(Payloads.PlaceOrder p, IPayloadContext ctx) {
-		ctx.enqueueWork(() -> {
-			ServerPlayer player = (ServerPlayer) ctx.player();
+	public static void place(Payloads.PlaceOrder p, ServerPlayer player) {
+		{
 			Set<UUID> nets = openTerminalNetworks(player);
 			if (nets == null || nets.isEmpty())
 				return;
@@ -60,38 +56,36 @@ public final class ServerHandlers {
 				player.server.overworld().getGameTime());
 			if (r instanceof OrderManager.PlaceResult.Placed placed) {
 				dev.travelboy.tomsapplicableenergies.book.LogisticsTrigger.fire(player, "order_placed");
-				PacketDistributor.sendToPlayer(player, new Payloads.OrderResult(true, Component.translatable(
+				Network.sendTo(player, new Payloads.OrderResult(true, Component.translatable(
 					"tomsapplicableenergies.order.placed", placed.order().amount, placed.order().item.getHoverName())));
 			} else if (r instanceof OrderManager.PlaceResult.Failed f) {
-				PacketDistributor.sendToPlayer(player, new Payloads.OrderResult(false, f.reason()));
+				Network.sendTo(player, new Payloads.OrderResult(false, f.reason()));
 			}
 			sendOrders(player, nets);
-		});
+		}
 	}
 
-	public static void orders(Payloads.OrdersRequest p, IPayloadContext ctx) {
-		ctx.enqueueWork(() -> {
-			ServerPlayer player = (ServerPlayer) ctx.player();
+	public static void orders(Payloads.OrdersRequest p, ServerPlayer player) {
+		{
 			Set<UUID> nets = openTerminalNetworks(player);
 			if (nets != null)
 				sendOrders(player, nets);
-		});
+		}
 	}
 
-	public static void cancel(Payloads.CancelOrder p, IPayloadContext ctx) {
-		ctx.enqueueWork(() -> {
-			ServerPlayer player = (ServerPlayer) ctx.player();
+	public static void cancel(Payloads.CancelOrder p, ServerPlayer player) {
+		{
 			Set<UUID> nets = openTerminalNetworks(player);
 			if (nets == null)
 				return;
 			OrderManager.get(player.server).cancel(p.orderId(), nets, player.server.overworld().getGameTime());
 			sendOrders(player, nets);
-		});
+		}
 	}
 
 	public static void sendOrders(ServerPlayer player, Set<UUID> nets) {
 		List<CraftOrder> orders = OrderManager.get(player.server).ordersFor(nets);
-		PacketDistributor.sendToPlayer(player, new Payloads.Orders(orders.stream().map(ServerHandlers::view).toList()));
+		Network.sendTo(player, new Payloads.Orders(orders.stream().map(ServerHandlers::view).toList()));
 	}
 
 	public static Payloads.OrderView view(CraftOrder o) {

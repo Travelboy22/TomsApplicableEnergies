@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import com.tom.storagemod.block.entity.StorageTerminalBlockEntity;
-import com.tom.storagemod.menu.StorageTerminalMenu;
+import com.tom.storagemod.gui.StorageTerminalMenu;
+import com.tom.storagemod.tile.StorageTerminalBlockEntity;
 
 import dev.travelboy.tomsapplicableenergies.api.ItemKey;
 import dev.travelboy.tomsapplicableenergies.net.Payloads;
@@ -17,7 +17,7 @@ import dev.travelboy.tomsapplicableenergies.net.ServerHandlers;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import dev.travelboy.tomsapplicableenergies.net.Network;
 
 /** Sends the open terminal's craftable items to its player about once a second, when they change. */
 @Mixin(value = StorageTerminalMenu.class, remap = false)
@@ -27,7 +27,7 @@ public abstract class StorageTerminalMenuMixin {
 	@Unique
 	private int tae$timer;
 
-	@Inject(method = "broadcastChanges", at = @At("TAIL"))
+	@Inject(method = "broadcastChanges", at = @At("TAIL"), remap = true)
 	private void tae$syncCraftables(CallbackInfo ci) {
 		StorageTerminalMenuAccessor acc = (StorageTerminalMenuAccessor) this;
 		StorageTerminalBlockEntity te = acc.tae$getTerminal();
@@ -46,6 +46,6 @@ public abstract class StorageTerminalMenuMixin {
 		tae$lastSent = key;
 		if (!items.isEmpty())
 			dev.travelboy.tomsapplicableenergies.book.LogisticsTrigger.fire(player, "terminal_linked");
-		PacketDistributor.sendToPlayer(player, new Payloads.Craftables(((StorageTerminalMenu) (Object) this).containerId, items));
+		Network.sendTo(player, new Payloads.Craftables(((StorageTerminalMenu) (Object) this).containerId, items));
 	}
 }

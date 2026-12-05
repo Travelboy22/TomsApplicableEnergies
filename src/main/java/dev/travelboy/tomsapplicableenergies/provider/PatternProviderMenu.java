@@ -1,7 +1,7 @@
 package dev.travelboy.tomsapplicableenergies.provider;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -17,7 +17,7 @@ public class PatternProviderMenu extends AbstractContainerMenu {
 
 	public final BlockPos pos;
 
-	public PatternProviderMenu(int id, Inventory inv, RegistryFriendlyByteBuf buf) {
+	public PatternProviderMenu(int id, Inventory inv, FriendlyByteBuf buf) {
 		this(id, inv, buf.readBlockPos());
 	}
 
