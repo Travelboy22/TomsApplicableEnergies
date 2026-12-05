@@ -63,21 +63,28 @@ public final class ShowcaseCommand {
 
 	static final String TAG = "tcc_showcase";
 	/** Ground level of a default superflat world. */
-	static final BlockPos ORIGIN = new BlockPos(0, -60, 0);
+	static BlockPos ORIGIN = new BlockPos(0, -60, 0);
 
 	@SubscribeEvent
 	public static void register(RegisterCommandsEvent event) {
-		event.getDispatcher().register(Commands.literal("taeshowcase").requires(s -> s.hasPermission(2)).executes(ctx -> {
-			build(ctx.getSource());
-			return 1;
-		}));
+		event.getDispatcher().register(Commands.literal("taeshowcase").requires(s -> s.hasPermission(2))
+			.executes(ctx -> {
+				build(ctx.getSource(), new BlockPos(0, -60, 0), true);
+				return 1;
+			})
+			.then(Commands.argument("origin", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos()).executes(ctx -> {
+				build(ctx.getSource(), net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(ctx, "origin"), true);
+				return 1;
+			})));
 	}
 
 	static BlockPos p(int x, int y, int z) {
 		return ORIGIN.offset(x, y, z);
 	}
 
-	public static void build(CommandSourceStack source) {
+	/** Builds the showcase with its origin (ground level, superflat) at {@code origin}; {@code standalone} also sets the spawn and hands out the kit. */
+	public static void build(CommandSourceStack source, BlockPos origin, boolean standalone) {
+		ORIGIN = origin;
 		ServerLevel level = source.getServer().overworld();
 		clear(level, source);
 
@@ -151,6 +158,8 @@ public final class ShowcaseCommand {
 		mixer.patternsChanged();
 
 		labels(level, source);
+		if (!standalone)
+			return;
 		CommandSourceStack quiet = source.getServer().createCommandSourceStack().withLevel(level).withSuppressedOutput();
 		for (String c : new String[] { "gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "time set noon",
 			"weather clear", String.format("setworldspawn %d %d %d", ORIGIN.getX() + 9, ORIGIN.getY(), ORIGIN.getZ() + 8) })
@@ -205,7 +214,8 @@ public final class ShowcaseCommand {
 			"Then open the Storage Terminal and click a",
 			"dimmed item marked Craft. Try Andesite Alloy:",
 			"furnace, then crafters, then the mixer.",
-			"Type /taeshowcase to rebuild this area.");
+			String.format("Rebuild: /taeshowcase %d %d %d", ORIGIN.getX(), ORIGIN.getY(), ORIGIN.getZ()),
+			"(the whole combined world: /tccshowcase all)");
 
 		set(level, p(5, 0, 5), Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, Direction.SOUTH));
 		LecternBlock.tryPlaceBook(null, level, p(5, 0, 5), level.getBlockState(p(5, 0, 5)), ledger());
@@ -292,7 +302,7 @@ public final class ShowcaseCommand {
 
 	private static void clear(ServerLevel level, CommandSourceStack source) {
 		CommandSourceStack quiet = source.getServer().createCommandSourceStack().withLevel(level).withSuppressedOutput();
-		run(quiet, "kill @e[type=text_display,tag=" + TAG + "]");
+		run(quiet, "kill @e[type=text_display,tag=" + TAG + "," + String.format("x=%d,y=%d,z=%d,dx=30,dy=12,dz=20", ORIGIN.getX() + (-6), ORIGIN.getY() - 2, ORIGIN.getZ() + (-8)) + "]");
 		// orders from an earlier build would compete for the new build's results
 		dev.travelboy.tomsapplicableenergies.order.OrderManager orders = dev.travelboy.tomsapplicableenergies.order.OrderManager.get(source.getServer());
 		orders.all().clear();
@@ -306,7 +316,7 @@ public final class ShowcaseCommand {
 			level.setBlock(pos, Blocks.POLISHED_ANDESITE.defaultBlockState(), 2 | 16);
 		run(quiet, String.format("kill @e[type=item,x=%d,y=%d,z=%d,dx=31,dy=12,dz=21]", ORIGIN.getX() - 6, ORIGIN.getY() - 2,
 			ORIGIN.getZ() - 8));
-		run(quiet, "kill @e[type=create:package]");
+		run(quiet, "kill @e[type=create:package," + String.format("x=%d,y=%d,z=%d,dx=30,dy=12,dz=20", ORIGIN.getX() + (-6), ORIGIN.getY() - 2, ORIGIN.getZ() + (-8)) + "]");
 	}
 
 	private static void run(CommandSourceStack source, String command) {

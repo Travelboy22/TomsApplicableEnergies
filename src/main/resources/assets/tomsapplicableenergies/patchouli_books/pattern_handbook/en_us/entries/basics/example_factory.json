@@ -1,7 +1,7 @@
 {
   "name": "An Example Factory",
   "icon": "minecraft:crafting_table",
-  "category": "tomscreativecrafting:basics",
+  "category": "tomsapplicableenergies:basics",
   "sortnum": 5,
   "pages": [
     {

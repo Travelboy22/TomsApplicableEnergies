@@ -1,7 +1,7 @@
 {
   "name": "Terminals",
   "icon": "toms_storage:storage_terminal",
-  "category": "tomscreativecrafting:toms_storage",
+  "category": "tomsapplicableenergies:toms_storage",
   "sortnum": 2,
   "pages": [
     {

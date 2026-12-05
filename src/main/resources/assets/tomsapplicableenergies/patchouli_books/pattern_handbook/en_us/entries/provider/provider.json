@@ -1,7 +1,7 @@
 {
   "name": "The Pattern Provider",
   "icon": "tomsapplicableenergies:pattern_provider",
-  "category": "tomscreativecrafting:provider",
+  "category": "tomsapplicableenergies:provider",
   "sortnum": 0,
   "pages": [
     {

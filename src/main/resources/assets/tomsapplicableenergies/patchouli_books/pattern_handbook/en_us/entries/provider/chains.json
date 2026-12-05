@@ -1,7 +1,7 @@
 {
   "name": "Chains Across Machines",
   "icon": "minecraft:iron_ingot",
-  "category": "tomscreativecrafting:provider",
+  "category": "tomsapplicableenergies:provider",
   "sortnum": 4,
   "pages": [
     {

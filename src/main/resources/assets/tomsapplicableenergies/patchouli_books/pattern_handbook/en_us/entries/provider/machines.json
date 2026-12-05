@@ -1,7 +1,7 @@
 {
   "name": "Which Machines",
   "icon": "minecraft:furnace",
-  "category": "tomscreativecrafting:provider",
+  "category": "tomsapplicableenergies:provider",
   "sortnum": 2,
   "pages": [
     {

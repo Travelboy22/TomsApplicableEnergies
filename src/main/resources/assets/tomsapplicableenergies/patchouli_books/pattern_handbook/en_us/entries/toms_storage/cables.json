@@ -1,7 +1,7 @@
 {
   "name": "Inventory Cables",
   "icon": "toms_storage:inventory_cable",
-  "category": "tomscreativecrafting:toms_storage",
+  "category": "tomsapplicableenergies:toms_storage",
   "sortnum": 1,
   "pages": [
     {

@@ -1,7 +1,7 @@
 {
   "name": "Inventory Interface",
   "icon": "toms_storage:inventory_interface",
-  "category": "tomscreativecrafting:toms_storage",
+  "category": "tomsapplicableenergies:toms_storage",
   "sortnum": 3,
   "pages": [
     {

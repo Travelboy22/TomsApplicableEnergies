@@ -102,3 +102,13 @@ tasks.register('apiJar', Jar) {
     archiveClassifier = 'api'
     from(sourceSets.main.output) { include 'dev/travelboy/tomsapplicableenergies/api/**' }
 }
+
+// Dev-only: the mod with its game tests and /taeshowcase, to drop into another project's run/mods (for the combined
+// showcase in Tom's Creative Crafting's dev client). Never released.
+tasks.register('devJar', Jar) {
+    archiveClassifier = 'dev'
+    from sourceSets.main.output
+    from sourceSets.gametest.output
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    dependsOn tasks.named('processResources'), tasks.named('gametestClasses')
+}
