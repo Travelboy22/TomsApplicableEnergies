@@ -71,10 +71,7 @@ public record ProviderEdit(BlockPos pos, int op, int pattern, int slot, ItemStac
 						Pattern.Mode mode = e.amount >= 0 && e.amount < modes.length ? modes[e.amount] : Pattern.Mode.PROCESSING;
 						if (mode == Pattern.Mode.MECHANICAL && !PatternProviderBlockEntity.CREATE)
 							mode = Pattern.Mode.PROCESSING;
-						if (p.mode != mode) {
-							p.clear();
-							p.mode = mode;
-						}
+						p.switchMode(mode);
 					}
 					case CLEAR -> {
 						Pattern.Mode mode = p.mode;

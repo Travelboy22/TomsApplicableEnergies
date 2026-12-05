@@ -2,9 +2,9 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "particle": "toms_storage:block/trim",
+    "particle": "toms_storage:block/inventory_block",
     "front": "toms_storage:block/inventory_interface",
-    "side": "toms_storage:block/trim",
+    "side": "toms_storage:block/inventory_block",
     "arrow": "tomsapplicableenergies:block/pattern_provider_arrow",
     "mode": "tomsapplicableenergies:block/pattern_provider_mode_none"
   },

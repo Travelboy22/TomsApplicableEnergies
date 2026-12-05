@@ -7,14 +7,15 @@ This is the **Minecraft 1.21.1 / NeoForge** version, on the `1.21.1` branch.
 ## How to set it up
 
 1. Put a **Pattern Provider** on your Tom's Inventory Cable (or next to the Inventory Connector) and face it at a machine: on top of a furnace, or on a crafting table. It always faces the block you click when placing it (sneak if the machine opens a screen); the arrows on its sides point there.
-2. Right-click it and write patterns: *Processing* (ingredients in, results out), *Crafting* (a crafting table recipe) or, with Create, *Mechanical* (a grid of up to 9x9 for a large grid of Mechanical Crafters).
+2. Right-click it and write patterns: *Processing* (ingredients in, results out), *Crafting* (a crafting table recipe) or, with Create, *Mechanical* (a grid of up to 9x9, Create's largest recipe size, for a bigger grid of Mechanical Crafters). Left-click the mode button for the next mode, right-click for the one before; items stay where they fit.
 3. Turn on **Pull** to take results back out of the machine, or send the machine's output into the provider.
 
 Everything your providers can make shows up in Tom's Storage and Crafting Terminals.
 
 ## Features
 
-- **Pattern Provider:** a Tom's storage block that holds 9 patterns and fills the machine it faces straight from storage. Arrows on its sides point at that machine, and its back shows whether it processes (gear), crafts (grid) or both. Facing a crafting table it crafts on the spot. *Pull* takes results back out; *Block* waits until the machine has used up the last batch. Patterns stay on the item when it is broken.
+- **Writing patterns:** click or drag a held item over cells. With **JEI** or **EMI**, drag items from their list onto cells, and their recipe button puts a whole recipe into the selected pattern (Crafting, Mechanical or Processing with amounts). The Mechanical editor shows the size of the crafter grid in front and greys out cells beyond it.
+- **Pattern Provider:** a Tom's storage block that holds 9 patterns and fills the machine it faces straight from storage. Arrows on its sides point at that machine, and its back shows whether it processes (cog), crafts (grid) or both, in Tom's own style. Facing a crafting table it crafts on the spot. *Pull* takes results back out; *Block* waits until the machine has used up the last batch. Patterns stay on the item when it is broken.
 - **Ordering from the terminal:** craftable items are listed next to your stored items. Items you have none of are dimmed and marked *Craft*; click one to order it, or middle-click any craftable item to order more. The order screen shows what will be crafted, what is taken from storage and what is missing.
 - **Chains:** if an ingredient is short and another pattern makes it, that pattern runs first, across machines.
 - **Orders list:** the button left of the terminal shows every order with progress, its status and a cancel button.
@@ -47,7 +48,7 @@ The mod jar is written to `build/libs/`. `./gradlew runClient` starts a developm
 
 `./gradlew runGameTestServer` runs the automated tests; add `-PnoCreate=true` to run them without Create.
 
-In a development world, `/taeshowcase` builds a labelled demo at the world origin: Pattern Providers on one cable feeding a furnace, a crafting table, 3x3 mechanical crafters and a mixer.
+In a development world, `/taeshowcase` builds a labelled demo at the world origin: Pattern Providers on one cable feeding a furnace, a crafting table, 3x3 mechanical crafters, a mixer and a 5x5 crafter grid for the Crushing Wheel.
 
 ## License
 

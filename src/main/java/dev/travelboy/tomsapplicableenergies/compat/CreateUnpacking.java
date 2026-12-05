@@ -93,6 +93,31 @@ public final class CreateUnpacking {
 		return handler.unpack(level, target, state, side, items, PackageOrderWithCrafts.singleRecipe(grid), simulate);
 	}
 
+	/**
+	 * The shape of the Mechanical Crafter grid at {@code target}: {rows, columns, 1 if it is a full rectangle else 0},
+	 * or null when the block is not a mechanical crafter.
+	 */
+	@Nullable
+	public static int[] layout(Level level, BlockPos target) {
+		if (!(level.getBlockEntity(target) instanceof MechanicalCrafterBlockEntity crafter))
+			return null;
+		BlockState state = level.getBlockState(target);
+		List<BlockPos> group = groupOf(level, target, crafter);
+		if (group.isEmpty())
+			group = List.of(target);
+		Direction.Axis across = state.getValue(MechanicalCrafterBlock.HORIZONTAL_FACING).getClockWise().getAxis();
+		int minY = Integer.MAX_VALUE, maxY = Integer.MIN_VALUE, minC = Integer.MAX_VALUE, maxC = Integer.MIN_VALUE;
+		for (BlockPos p : group) {
+			minY = Math.min(minY, p.getY());
+			maxY = Math.max(maxY, p.getY());
+			int c = across.choose(p.getX(), p.getY(), p.getZ());
+			minC = Math.min(minC, c);
+			maxC = Math.max(maxC, c);
+		}
+		int rows = maxY - minY + 1, cols = maxC - minC + 1;
+		return new int[] { rows, cols, rows * cols == group.size() ? 1 : 0 };
+	}
+
 	/** Every crafter joined (by wrench) to this one, as positions. */
 	private static List<BlockPos> groupOf(Level level, BlockPos pos, MechanicalCrafterBlockEntity crafter) {
 		List<BlockPos> out = new ArrayList<>();

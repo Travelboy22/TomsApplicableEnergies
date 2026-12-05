@@ -64,6 +64,16 @@ dependencies {
     }
     // Patchouli: needed at runtime for the guide book (a data-only book; no code uses its API)
     localRuntime "maven.modrinth:patchouli:${patchouli_version}"
+    // JEI and EMI: optional. Items drag from either onto pattern cells, and their recipes move into a pattern.
+    compileOnly "maven.modrinth:jei:${jei_version}"
+    compileOnly "maven.modrinth:emi:${emi_version}"
+    // -Pviewer=jei or -Pviewer=emi puts one of them in the dev game
+    if (project.hasProperty('viewer') && project.viewer == 'jei') {
+        localRuntime "maven.modrinth:jei:${jei_version}"
+        localRuntime "maven.modrinth:mezzconfig:${mezzconfig_version}"
+    }
+    if (project.hasProperty('viewer') && project.viewer == 'emi')
+        localRuntime "maven.modrinth:emi:${emi_version}"
 }
 
 neoForge {

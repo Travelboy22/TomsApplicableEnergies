@@ -45,6 +45,8 @@ public class TomsApplicableEnergies {
 		r.playToServer(Payloads.CancelOrder.TYPE, Payloads.CancelOrder.CODEC, ServerHandlers::cancel);
 		r.playToServer(dev.travelboy.tomsapplicableenergies.provider.ProviderEdit.TYPE, dev.travelboy.tomsapplicableenergies.provider.ProviderEdit.CODEC,
 			dev.travelboy.tomsapplicableenergies.provider.ProviderEdit::handle);
+		r.playToServer(dev.travelboy.tomsapplicableenergies.provider.PatternFill.TYPE, dev.travelboy.tomsapplicableenergies.provider.PatternFill.CODEC,
+			dev.travelboy.tomsapplicableenergies.provider.PatternFill::handle);
 	}
 
 	private static void serverTick(ServerTickEvent.Post event) {

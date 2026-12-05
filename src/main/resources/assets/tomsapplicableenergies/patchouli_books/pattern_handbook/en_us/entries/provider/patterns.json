@@ -6,15 +6,23 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Right-click the provider. The numbered buttons along the top pick a pattern. The big button sets its mode:$(li)$(4)Processing$(): the ingredients go into the machine as they are. You set what comes out.$(li)$(4)Crafting$(): a crafting table recipe. The result is worked out for you."
+      "text": "Right-click the provider. The numbered buttons along the top pick a pattern. The big button sets its mode: $(4)left-click$() for the next one, $(4)right-click$() for the one before:$(li)$(4)Processing$(): the ingredients go into the machine as they are. You set what comes out.$(li)$(4)Crafting$(): a crafting table recipe. The result is worked out for you."
     },
     {
       "type": "patchouli:text",
-      "text": "Setting the cells:$(li)click a cell with an item to put it there,$(li)click with an empty hand to add one, right-click to take one away,$(li)Shift: 10 at a time, or Shift-right-click to clear,$(li)scroll over a cell to change the amount.$(br2)The items stay in your inventory: a pattern only remembers them."
+      "text": "Switching mode keeps your items where they fit.$(br2)Setting the cells:$(li)click a cell with an item to put it there, or hold the item and $(4)drag$() over several cells,$(li)click with an empty hand to add one, right-click to take one away,$(li)Shift: 10 at a time, or Shift-right-click to clear,$(li)scroll over a cell to change the amount."
     },
     {
       "type": "patchouli:text",
-      "text": "$(4)Mechanical$() (with Create): a grid of up to 9x9 for a larger grid of Mechanical Crafters. Click the small grid to open the large editor: pick an item from your inventory on the right, click cells to place it, right-click to clear. Set the output by hand.$(br2)Lay the pattern out from the top-left, as you see the crafters from the front."
+      "text": "With $(4)JEI$() or $(4)EMI$() you can drag any item from their list onto a cell. Their $(4)+$() button on a recipe puts the whole recipe into the selected pattern: crafting recipes as Crafting, Create's Mechanical Crafting as Mechanical, anything else as Processing with its amounts.$(br2)The items stay in your inventory: a pattern only remembers them."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Mechanical$() (with Create): a grid of up to 9x9, the largest recipe Create allows, for a bigger grid of Mechanical Crafters. Click the small grid to open the large editor. Hold an item from your inventory and click or drag over cells to paint it; right-click or right-drag clears. Set the output by hand."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Lay the Mechanical pattern out from the top-left, as you see the crafters from the front. When the provider faces a crafter grid, the editor shows its $(4)size$() and greys out the cells beyond it, and warns when the grid is not a full rectangle."
     },
     {
       "type": "patchouli:text",

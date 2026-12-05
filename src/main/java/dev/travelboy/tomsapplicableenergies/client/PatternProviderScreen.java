@@ -27,12 +27,22 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * hand to add one, right-click to take one away (Shift: 10 at a time, or clear), or scroll over a cell. In
  * Mechanical mode the 3x3 area shows a small 9x9 preview; clicking it opens the {@link LargeGridScreen}.
  */
-public class PatternProviderScreen extends AbstractContainerScreen<PatternProviderMenu> {
+public class PatternProviderScreen extends AbstractContainerScreen<PatternProviderMenu> implements GhostTargets {
 	static final int GRID_X = 8, GRID_Y = 62, OUT_X = 88, CELL = 18, SET_X = 110, SET_W = 60;
 	private static final int MINI = 6;
 
-	int selected;
+	public int selected;
 	private Button modeButton, pullButton, blockingButton;
+	/** Cells already painted in the current drag, so each is only sent once. */
+	private final java.util.Set<Integer> painted = new java.util.HashSet<>();
+
+	private static java.lang.ref.WeakReference<PatternProviderScreen> last = new java.lang.ref.WeakReference<>(null);
+
+	/** The provider screen opened last (JEI and EMI check it is still the open container). */
+	@Nullable
+	public static PatternProviderScreen last() {
+		return last.get();
+	}
 
 	public PatternProviderScreen(PatternProviderMenu menu, Inventory inv, Component title) {
 		super(menu, inv, title);
@@ -56,13 +66,9 @@ public class PatternProviderScreen extends AbstractContainerScreen<PatternProvid
 	@Override
 	protected void init() {
 		super.init();
-		modeButton = addRenderableWidget(Button.builder(Component.empty(), b -> {
-			Pattern p = pattern();
-			if (p != null) {
-				int modes = PatternProviderBlockEntity.CREATE ? 3 : 2;
-				send(ProviderEdit.SET_MODE, 0, ItemStack.EMPTY, (p.mode.ordinal() + 1) % modes);
-			}
-		}).bounds(leftPos + 8, topPos + 40, 80, 18).build());
+		last = new java.lang.ref.WeakReference<>(this);
+		// left click: next mode; right click (see mouseClicked): the one before
+		modeButton = addRenderableWidget(Button.builder(Component.empty(), b -> cycleMode(1)).bounds(leftPos + 8, topPos + 40, 80, 18).build());
 		pullButton = addRenderableWidget(Button.builder(Component.empty(), b -> {
 			PatternProviderBlockEntity be = be();
 			if (be != null)
@@ -75,6 +81,15 @@ public class PatternProviderScreen extends AbstractContainerScreen<PatternProvid
 		}).bounds(leftPos + SET_X, topPos + 84, SET_W, 18).build());
 		addRenderableWidget(Button.builder(Component.translatable("tomsapplicableenergies.provider.clear"),
 			b -> send(ProviderEdit.CLEAR, 0, ItemStack.EMPTY, 0)).bounds(leftPos + SET_X, topPos + 106, SET_W, 18).build());
+	}
+
+	/** Processing, Crafting, Mechanical (with Create) and round again; {@code step} -1 goes the other way. */
+	private void cycleMode(int step) {
+		Pattern p = pattern();
+		if (p == null)
+			return;
+		int modes = PatternProviderBlockEntity.CREATE ? 3 : 2;
+		send(ProviderEdit.SET_MODE, 0, ItemStack.EMPTY, Math.floorMod(p.mode.ordinal() + step, modes));
 	}
 
 	void send(int op, int slot, ItemStack stack, int amount) {
@@ -155,7 +170,8 @@ public class PatternProviderScreen extends AbstractContainerScreen<PatternProvid
 			TomsGui.inset(g, x0, y0, 9 * MINI, 9 * MINI);
 			for (int i = 0; i < Pattern.INPUTS; i++) {
 				int x = x0 + (i % 9) * MINI, y = y0 + (i / 9) * MINI;
-				g.fill(x, y, x + MINI - 1, y + MINI - 1, p.inputs[i].isEmpty() ? 0xFF9E9E9E : 0xFF4A3418);
+				boolean outside = be.crafterRows > 0 && (i / 9 >= be.crafterRows || i % 9 >= be.crafterCols);
+				g.fill(x, y, x + MINI - 1, y + MINI - 1, !p.inputs[i].isEmpty() ? 0xFF4A3418 : outside ? 0xFF6E6E6E : 0xFFB4B4B4);
 			}
 			if (inMini(mx, my))
 				g.fill(x0, y0, x0 + 9 * MINI, y0 + 9 * MINI, 0x40FFFFFF);
@@ -250,6 +266,12 @@ public class PatternProviderScreen extends AbstractContainerScreen<PatternProvid
 
 	@Override
 	public boolean mouseClicked(double mx, double my, int button) {
+		painted.clear();
+		if (button == 1 && modeButton.isMouseOver(mx, my)) {
+			modeButton.playDownSound(minecraft.getSoundManager());
+			cycleMode(-1);
+			return true;
+		}
 		for (int i = 0; i < PatternProviderBlockEntity.PATTERNS; i++) {
 			if (in(mx, my, tabX(i), tabY())) {
 				selected = i;
@@ -267,6 +289,7 @@ public class PatternProviderScreen extends AbstractContainerScreen<PatternProvid
 				for (int i = 0; i < Pattern.SMALL; i++)
 					if (in(mx, my, inX(i), inY(i))) {
 						clickCell(ProviderEdit.SET_INPUT, i, p.inputs[i], p.inputAmounts[i], button);
+						painted.add(i);
 						return true;
 					}
 			}
@@ -292,6 +315,43 @@ public class PatternProviderScreen extends AbstractContainerScreen<PatternProvid
 			else if (button == 1)
 				send(op, slot, current, shift ? 0 : amount - 1);
 		}
+	}
+
+	/** Dragging with an item held paints it into every cell passed over. */
+	@Override
+	public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+		Pattern p = pattern();
+		ItemStack carried = menu.getCarried();
+		if (p != null && button == 0 && !carried.isEmpty() && p.mode != Pattern.Mode.MECHANICAL) {
+			for (int i = 0; i < Pattern.SMALL; i++)
+				if (in(mx, my, inX(i), inY(i))) {
+					if (painted.add(i))
+						send(ProviderEdit.SET_INPUT, i, carried.copyWithCount(1), p.mode == Pattern.Mode.PROCESSING ? carried.getCount() : 1);
+					return true;
+				}
+		}
+		return super.mouseDragged(mx, my, button, dx, dy);
+	}
+
+	@Override
+	public java.util.List<Target> ghostTargets() {
+		java.util.List<Target> out = new ArrayList<>();
+		Pattern p = pattern();
+		if (p == null)
+			return out;
+		if (p.mode != Pattern.Mode.MECHANICAL)
+			for (int i = 0; i < Pattern.SMALL; i++) {
+				int cell = i;
+				out.add(new Target(new net.minecraft.client.renderer.Rect2i(inX(i), inY(i), 16, 16),
+					s -> send(ProviderEdit.SET_INPUT, cell, s.copyWithCount(1), 1)));
+			}
+		if (p.mode != Pattern.Mode.CRAFTING)
+			for (int i = 0; i < outputs(p); i++) {
+				int cell = i;
+				out.add(new Target(new net.minecraft.client.renderer.Rect2i(outX(), outSlotY(p, i), 16, 16),
+					s -> send(ProviderEdit.SET_OUTPUT, cell, s.copyWithCount(1), 1)));
+			}
+		return out;
 	}
 
 	@Override

@@ -87,8 +87,30 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 			refreshConnector();
 		if (pullResults && ticks % 10 == 0)
 			pullResults();
-		if (ticks % 20 == 0)
+		if (ticks % 20 == 0) {
 			updateModeState();
+			updateCrafterShape();
+		}
+	}
+
+	/**
+	 * The Mechanical Crafter grid in front, if any: rows, columns, and whether it is a full rectangle (0 rows when there
+	 * is none). Synced to the client, where the Mechanical editor shows the grid's shape.
+	 */
+	public int crafterRows, crafterCols;
+	public boolean crafterRect;
+
+	private void updateCrafterShape() {
+		int[] shape = CREATE ? dev.travelboy.tomsapplicableenergies.compat.CreateUnpacking.layout(level, targetPos()) : null;
+		int rows = shape == null ? 0 : shape[0], cols = shape == null ? 0 : shape[1];
+		boolean rect = shape != null && shape[2] == 1;
+		if (rows == crafterRows && cols == crafterCols && rect == crafterRect)
+			return;
+		crafterRows = rows;
+		crafterCols = cols;
+		crafterRect = rect;
+		setChanged();
+		level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
 	}
 
 	private void refreshConnector() {
@@ -526,8 +548,12 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 	}
 
 	public void readPatterns(CompoundTag t, HolderLookup.Provider reg) {
-		for (Pattern p : patterns)
+		// a pattern missing from the data is a default one: reset its mode too, or a client would keep showing the
+		// old mode after the pattern was switched back to an empty Processing pattern
+		for (Pattern p : patterns) {
 			p.clear();
+			p.mode = Pattern.Mode.PROCESSING;
+		}
 		for (Tag tag : t.getList("Patterns", Tag.TAG_COMPOUND)) {
 			CompoundTag e = (CompoundTag) tag;
 			int i = e.getInt("Index");
@@ -542,12 +568,19 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider reg) {
 		super.saveAdditional(tag, reg);
 		tag.put(DATA_KEY, writePatterns(reg));
+		tag.putIntArray("CrafterShape", new int[] { crafterRows, crafterCols, crafterRect ? 1 : 0 });
 	}
 
 	@Override
 	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider reg) {
 		super.loadAdditional(tag, reg);
 		readPatterns(tag.getCompound(DATA_KEY), reg);
+		int[] shape = tag.getIntArray("CrafterShape");
+		if (shape.length == 3) {
+			crafterRows = shape[0];
+			crafterCols = shape[1];
+			crafterRect = shape[2] == 1;
+		}
 	}
 
 	@Override

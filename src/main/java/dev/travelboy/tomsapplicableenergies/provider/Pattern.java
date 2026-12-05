@@ -74,6 +74,53 @@ public class Pattern {
 		return in && out;
 	}
 
+	/** Grid width of a mode: 9 columns for Mechanical, 3 for the others. */
+	public static int columns(Mode mode) {
+		return mode == Mode.MECHANICAL ? LARGE_SIDE : 3;
+	}
+
+	/** Input cells a mode uses. */
+	public static int cells(Mode mode) {
+		return mode == Mode.MECHANICAL ? INPUTS : SMALL;
+	}
+
+	/**
+	 * Changes the mode and keeps what fits: inputs stay in the same row and column (a 3x3 crafting grid becomes the
+	 * top-left corner of a Mechanical grid and back), amounts only in Processing, and the set outputs where the new
+	 * mode has room for them (Crafting works its output out from the grid).
+	 */
+	public void switchMode(Mode to) {
+		if (to == mode)
+			return;
+		Mode from = mode;
+		ItemStack[] oldIn = inputs.clone();
+		int[] oldAmounts = inputAmounts.clone();
+		ItemStack[] oldOut = outputs.clone();
+		int[] oldOutAmounts = outputAmounts.clone();
+		clear();
+		mode = to;
+		int fromCols = columns(from), toCols = columns(to), toRows = cells(to) / toCols;
+		for (int i = 0; i < cells(from); i++) {
+			if (oldIn[i].isEmpty())
+				continue;
+			int r = i / fromCols, c = i % fromCols;
+			if (r >= toRows || c >= toCols)
+				continue;
+			inputs[r * toCols + c] = oldIn[i];
+			inputAmounts[r * toCols + c] = to == Mode.PROCESSING ? Math.max(1, oldAmounts[i]) : 1;
+		}
+		if (to == Mode.CRAFTING)
+			return;
+		int keep = to == Mode.PROCESSING && from == Mode.PROCESSING ? OUTPUTS : 1;
+		for (int i = 0, n = 0; i < OUTPUTS && n < keep; i++) {
+			if (oldOut[i].isEmpty())
+				continue;
+			outputs[n] = oldOut[i];
+			outputAmounts[n] = Math.max(1, oldOutAmounts[i]);
+			n++;
+		}
+	}
+
 	/** Rows and columns the Mechanical grid uses (from the top-left corner to the last filled cell). */
 	public int[] largeSize() {
 		int rows = 0, cols = 0;

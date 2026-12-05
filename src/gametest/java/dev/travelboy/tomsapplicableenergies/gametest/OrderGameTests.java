@@ -142,6 +142,38 @@ public class OrderGameTests {
 	}
 
 	/** The terminal finds the provider over the cable and lists what its patterns make, and nothing else. */
+	/**
+	 * Switching a pattern's mode keeps its items in the same rows and columns (Crafting to Mechanical and back), and a
+	 * pattern switched back to an empty Processing pattern also loads as Processing (so clients see the change).
+	 */
+	@GameTest(template = T)
+	public static void modeSwitchKeepsLayout(GameTestHelper h) {
+		Pattern p = new Pattern();
+		p.mode = Pattern.Mode.CRAFTING;
+		p.inputs[0] = new ItemStack(Items.IRON_INGOT);
+		p.inputs[2] = new ItemStack(Items.STICK);
+		p.inputs[4] = new ItemStack(Items.COAL);
+		for (int i : new int[] { 0, 2, 4 })
+			p.inputAmounts[i] = 1;
+		p.switchMode(Pattern.Mode.MECHANICAL);
+		h.assertTrue(p.inputs[0].is(Items.IRON_INGOT) && p.inputs[2].is(Items.STICK) && p.inputs[10].is(Items.COAL),
+			"3x3 cells must land in the top-left of the 9x9 grid");
+		p.inputs[80] = new ItemStack(Items.DIAMOND);
+		p.inputAmounts[80] = 1;
+		p.switchMode(Pattern.Mode.PROCESSING);
+		h.assertTrue(p.inputs[0].is(Items.IRON_INGOT) && p.inputs[4].is(Items.COAL) && p.inputs[8].isEmpty(),
+			"back to 3x3: the corner stays, the far cell is dropped");
+		p.switchMode(Pattern.Mode.CRAFTING);
+		h.assertTrue(p.inputs[2].is(Items.STICK), "crafting keeps the grid");
+
+		PatternProviderBlockEntity be = new PatternProviderBlockEntity(BlockPos.ZERO, ProviderContent.PROVIDER.get().defaultBlockState());
+		be.patterns[0].mode = Pattern.Mode.MECHANICAL; // what a client still shows
+		PatternProviderBlockEntity fresh = new PatternProviderBlockEntity(BlockPos.ZERO, ProviderContent.PROVIDER.get().defaultBlockState());
+		be.readPatterns(fresh.writePatterns(h.getLevel().registryAccess()), h.getLevel().registryAccess());
+		h.assertTrue(be.patterns[0].mode == Pattern.Mode.PROCESSING, "an empty Processing pattern must load as Processing");
+		h.succeed();
+	}
+
 	@GameTest(template = T, timeoutTicks = 200)
 	public static void terminalListsPatterns(GameTestHelper h) {
 		Rig rig = Rig.build(h, Blocks.FURNACE);
