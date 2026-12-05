@@ -152,7 +152,13 @@ public final class ShowcaseCommand {
 		set(level, p(18, 2, -2), AllBlocks.MECHANICAL_MIXER.getDefaultState());
 		set(level, p(19, 2, -2), AllBlocks.COGWHEEL.getDefaultState().setValue(CogWheelBlock.AXIS, Direction.Axis.Y));
 		motor(level, p(19, 3, -2), Direction.DOWN, 64);
-		PatternProviderBlockEntity mixer = provider(level, p(17, 0, -2), Direction.EAST, true);
+		// Pull is off here: the basin pours the alloy into a chute beside it, down into an Inventory Interface, and the
+		// order still sees it arrive in storage
+		PatternProviderBlockEntity mixer = provider(level, p(17, 0, -2), Direction.EAST, false);
+		set(level, p(19, -1, -2), AllBlocks.CHUTE.getDefaultState());
+		set(level, p(19, -2, -2), Content.invInterface.get().defaultBlockState());
+		cable(level, p(19, -2, -1));
+		cable(level, p(19, -1, -1));
 		processing(mixer.patterns[0], List.of(stack(Items.ANDESITE, 1), stack(Items.IRON_NUGGET, 1)),
 			List.of(stack(AllItems.ANDESITE_ALLOY.get(), 1)));
 		mixer.patternsChanged();
@@ -244,8 +250,10 @@ public final class ShowcaseCommand {
 		text(quiet, 17.5, 3.8, -1.5, "Mixer",
 			"The provider fills the basin with",
 			"andesite and an iron nugget. The mixer",
-			"makes andesite alloy, and Pull takes it",
-			"out of the basin into storage.");
+			"makes andesite alloy. Pull is off: the",
+			"basin pours it into the chute beside it,",
+			"down into an Inventory Interface. Results",
+			"may come back any way into storage.");
 		text(quiet, 10.0, 1.4, 1.5, "3. Pattern Providers",
 			"Each provider sits on the cable and faces one",
 			"machine. Right-click one to see its patterns:",

@@ -30,7 +30,7 @@ import net.minecraft.world.item.ItemStack;
  * shown and the cells outside it are greyed out.
  */
 public class LargeGridScreen extends AbstractContainerScreen<PatternProviderMenu> implements GhostTargets {
-	private static final int CELL = 18, GRID_X = 8, GRID_Y = -26, TOP = -44, SIDE_X = 180, SIDE_W = 56, OUT_X = 200, OUT_Y = -8;
+	private static final int CELL = 18, GRID_X = 8, GRID_Y = -26, TOP = -44, SIDE_X = 180, SIDE_W = 72, OUT_X = 208, OUT_Y = -8;
 
 	private final PatternProviderScreen parent;
 	/** Cells already changed during the current drag. */
@@ -125,11 +125,10 @@ public class LargeGridScreen extends AbstractContainerScreen<PatternProviderMenu
 		if (p == null || be == null)
 			return;
 		int[] used = p.largeSize();
-		int y = 20;
-		g.drawString(font, Component.translatable("tomsapplicableenergies.provider.large.uses"), SIDE_X, y, TomsGui.TEXT, false);
-		g.drawString(font, used[0] + " x " + used[1], SIDE_X, y + 10, TomsGui.TEXT, false);
-		y += 26;
-		g.drawString(font, Component.translatable("tomsapplicableenergies.provider.large.crafters"), SIDE_X, y, TomsGui.TEXT, false);
+		int y = 16;
+		y = wrapped(g, Component.translatable("tomsapplicableenergies.provider.large.uses"), y, TomsGui.TEXT);
+		y = wrapped(g, Component.literal(used[0] + " x " + used[1]), y, TomsGui.TEXT) + 6;
+		y = wrapped(g, Component.translatable("tomsapplicableenergies.provider.large.crafters"), y, TomsGui.TEXT);
 		Component shape;
 		int color;
 		if (be.crafterRows == 0) {
@@ -142,7 +141,16 @@ public class LargeGridScreen extends AbstractContainerScreen<PatternProviderMenu
 			shape = Component.literal(be.crafterRows + " x " + be.crafterCols);
 			color = used[0] > be.crafterRows || used[1] > be.crafterCols ? TomsGui.TEXT_RED : TomsGui.TEXT_GREEN;
 		}
-		g.drawString(font, shape, SIDE_X, y + 10, color, false);
+		wrapped(g, shape, y, color);
+	}
+
+	/** Draws text in the side column, wrapped to its width; returns the y below it. */
+	private int wrapped(GuiGraphics g, Component text, int y, int color) {
+		for (var line : font.split(text, SIDE_W)) {
+			g.drawString(font, line, SIDE_X, y, color, false);
+			y += 10;
+		}
+		return y;
 	}
 
 	@Override

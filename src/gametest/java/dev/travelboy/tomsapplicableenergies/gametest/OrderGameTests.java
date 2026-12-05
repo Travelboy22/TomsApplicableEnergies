@@ -141,7 +141,6 @@ public class OrderGameTests {
 		}
 	}
 
-	/** The terminal finds the provider over the cable and lists what its patterns make, and nothing else. */
 	/**
 	 * Switching a pattern's mode keeps its items in the same rows and columns (Crafting to Mechanical and back), and a
 	 * pattern switched back to an empty Processing pattern also loads as Processing (so clients see the change).
@@ -174,6 +173,38 @@ public class OrderGameTests {
 		h.succeed();
 	}
 
+	/**
+	 * Results do not have to come back through the provider: with Pull off, the "machine" (a chest here) hands the
+	 * result to the storage some other way, as a chute into an Inventory Interface would, and the order still
+	 * completes, counting each result once.
+	 */
+	@GameTest(template = T, timeoutTicks = 1200)
+	public static void resultsThroughAnyInterfaceCount(GameTestHelper h) {
+		Rig rig = Rig.build(h, Blocks.CHEST);
+		rig.provider.pullResults = false;
+		rig.processing(0, Items.COPPER_INGOT, 1, Items.LIGHTNING_ROD, 1);
+		rig.put(Items.COPPER_INGOT, 3);
+		CraftOrder[] order = new CraftOrder[1];
+		h.onEachTick(() -> {
+			if (order[0] == null && rig.seesCraftable(Items.LIGHTNING_ROD))
+				order[0] = rig.order(Items.LIGHTNING_ROD, 3);
+			Container machine = (Container) h.getBlockEntity(MACHINE);
+			for (int i = 0; i < machine.getContainerSize(); i++)
+				if (machine.getItem(i).is(Items.COPPER_INGOT)) {
+					int n = machine.getItem(i).getCount();
+					machine.setItem(i, ItemStack.EMPTY);
+					rig.put(Items.LIGHTNING_ROD, n);
+				}
+		});
+		h.succeedWhen(() -> {
+			h.assertTrue(order[0] != null, "not ordered yet");
+			h.assertTrue(order[0].state == CraftOrder.State.DONE, "order not done: " + order[0].status.getString());
+			h.assertValueEqual(order[0].delivered(), 3, "delivered");
+			h.assertValueEqual(rig.count(Items.LIGHTNING_ROD), 3, "rods");
+		});
+	}
+
+	/** The terminal finds the provider over the cable and lists what its patterns make, and nothing else. */
 	@GameTest(template = T, timeoutTicks = 200)
 	public static void terminalListsPatterns(GameTestHelper h) {
 		Rig rig = Rig.build(h, Blocks.FURNACE);

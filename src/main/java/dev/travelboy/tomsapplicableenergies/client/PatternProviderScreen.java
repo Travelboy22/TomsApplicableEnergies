@@ -29,6 +29,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public class PatternProviderScreen extends AbstractContainerScreen<PatternProviderMenu> implements GhostTargets {
 	static final int GRID_X = 8, GRID_Y = 62, OUT_X = 88, CELL = 18, SET_X = 110, SET_W = 60;
+	/** Bottom of the settings buttons (Clear is the last). */
+	private static final int SET_Y_END = 124;
 	private static final int MINI = 6;
 
 	public int selected;
@@ -210,8 +212,13 @@ public class PatternProviderScreen extends AbstractContainerScreen<PatternProvid
 			BlockState target = minecraft.level.getBlockState(be.targetPos());
 			Component name = target.isAir() ? Component.translatable("tomsapplicableenergies.provider.target.none")
 				: target.getBlock().getName();
-			g.drawString(font, Component.translatable("tomsapplicableenergies.provider.target", name), 8, GRID_Y + 3 * CELL + 6,
-				0xFF404040, false);
+			// below the Clear button, cut short with "..." when the block's name is too long for the panel
+			Component line = Component.translatable("tomsapplicableenergies.provider.target", name);
+			int room = imageWidth - 16;
+			String text = line.getString();
+			if (font.width(text) > room)
+				text = font.plainSubstrByWidth(text, room - font.width("...")) + "...";
+			g.drawString(font, text, 8, SET_Y_END + 3, 0xFF404040, false);
 		}
 	}
 

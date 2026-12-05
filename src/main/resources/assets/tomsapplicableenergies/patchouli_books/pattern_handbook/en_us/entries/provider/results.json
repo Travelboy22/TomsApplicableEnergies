@@ -6,7 +6,11 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Results come back to storage two ways, and both count for orders:$(li)$(4)Pull: On$(): the provider takes finished items out of the machine it faces.$(li)Anything $(4)pushed into the provider$() goes into storage: a hopper, a chute, or the last mechanical crafter pointing into it."
+      "text": "Results can come back to storage any way, and all of them count for orders:$(li)$(4)Pull: On$(): the provider takes finished items out of the machine it faces.$(li)Anything $(4)pushed into the provider$() goes into storage: a chute, or the last mechanical crafter pointing into it.$(li)Any $(4)Inventory Interface$() of the storage, for example under a chute beside a basin."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Orders watch the storage for the items they wait for, so the provider does not have to be the way back. The mixer in the showcase has Pull off: the basin pours its alloy into a chute beside it, down into an Inventory Interface in the floor."
     },
     {
       "type": "patchouli:text",

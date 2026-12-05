@@ -80,8 +80,11 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 		if (!pendingArrivals.isEmpty()) {
 			List<ItemStack> done = new ArrayList<>(pendingArrivals);
 			pendingArrivals.clear();
-			for (ItemStack s : done)
-				arrived(s, s.getCount());
+			// put in during a push, which the order counts around itself: report without marking
+			UUID id = storageId();
+			if (id != null)
+				for (ItemStack s : done)
+					OrderManager.onArrival(id, s, s.getCount());
 		}
 		if (ticks++ % 20 == 0 || connector == null)
 			refreshConnector();
@@ -452,10 +455,13 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 		return false;
 	}
 
+	/** Results this provider moved into the storage: counted for orders now, and marked so the storage watch skips them. */
 	private void arrived(ItemStack stack, int amount) {
 		UUID id = storageId();
-		if (id != null)
+		if (id != null) {
 			OrderManager.onArrival(id, stack, amount);
+			OrderManager.alreadyReported(id, stack, amount);
+		}
 	}
 
 	/** Anything inserted into the provider (by a hopper, chute or crafter) goes into storage. */

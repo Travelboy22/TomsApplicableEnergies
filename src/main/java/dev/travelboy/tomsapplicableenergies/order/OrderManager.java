@@ -98,6 +98,8 @@ public class OrderManager extends SavedData {
 
 	public void tick(MinecraftServer server) {
 		long now = server.overworld().getGameTime();
+		if (now % 5 == 0)
+			watchStorages();
 		int interval = Config.REQUEST_INTERVAL.get();
 		for (Iterator<CraftOrder> it = orders.iterator(); it.hasNext();) {
 			CraftOrder o = it.next();
@@ -152,7 +154,12 @@ public class OrderManager extends SavedData {
 				continue;
 			}
 			int batches = Math.min(step.batchesTotal - step.batchesSent, Math.min(maxPerRequest, maxInFlight - inFlight));
+			// the push takes ingredients out of the storage (and a crafting table puts its result straight in, which the
+			// provider reports itself): count what arrived before it, then start counting again after it
+			baseline(step.network, step.output);
+			refresh(step.network, true);
 			FireResult r = src.fire(batches);
+			refresh(step.network, false);
 			if (r instanceof FireResult.Sent sent) {
 				step.batchesSent += sent.batches();
 				o.lastProgress = now;
@@ -203,7 +210,95 @@ public class OrderManager extends SavedData {
 		return out;
 	}
 
-	/** A finished item reached the storage of this network (a provider, or another mod through the API). */
+	// ------------------------------------------------------------------------------------------- arrivals
+
+	/** Watched items per Tom's storage: how many the storage held at the last look. */
+	private record Watch(UUID network, ItemStack item, int[] count) {}
+
+	private final List<Watch> watches = new ArrayList<>();
+
+	@Nullable
+	private Watch watch(UUID network, ItemStack item) {
+		for (Watch w : watches)
+			if (w.network.equals(network) && ItemStack.isSameItemSameComponents(w.item, item))
+				return w;
+		return null;
+	}
+
+	/** Starts watching an item in a Tom's storage, counting from what is there now. */
+	private void baseline(UUID network, ItemStack item) {
+		if (!dev.travelboy.tomsapplicableenergies.toms.StorageNetworks.isStorage(network) || watch(network, item) != null)
+			return;
+		var access = dev.travelboy.tomsapplicableenergies.toms.StorageNetworks.access(network);
+		if (access != null)
+			watches.add(new Watch(network, item.copyWithCount(1),
+				new int[] { dev.travelboy.tomsapplicableenergies.toms.StorageNetworks.count(access, item) }));
+	}
+
+	/**
+	 * Results reaching a Tom's storage count for the orders waiting on them, however they got there: pulled by a
+	 * provider, pushed into it, or dropped through any Inventory Interface by a chute or crafter. Like Create's
+	 * promises, the storage is watched for the awaited items and every increase counts as an arrival.
+	 */
+	/** Recounts the watched items of one storage; {@code report} counts increases as arrivals. */
+	private void refresh(UUID network, boolean report) {
+		if (!dev.travelboy.tomsapplicableenergies.toms.StorageNetworks.isStorage(network))
+			return;
+		var access = dev.travelboy.tomsapplicableenergies.toms.StorageNetworks.access(network);
+		if (access == null)
+			return;
+		for (Watch w : watches) {
+			if (!w.network.equals(network))
+				continue;
+			int now = dev.travelboy.tomsapplicableenergies.toms.StorageNetworks.count(access, w.item);
+			int gained = now - w.count[0];
+			w.count[0] = now;
+			if (report && gained > 0)
+				onArrival(w.network, w.item, gained);
+		}
+	}
+
+	/**
+	 * Items a provider moved into the storage itself and already reported: the watch counts them as seen, so they are
+	 * not counted twice.
+	 */
+	public static void alreadyReported(UUID network, ItemStack item, int amount) {
+		OrderManager m = current;
+		if (m == null)
+			return;
+		Watch w = m.watch(network, item);
+		if (w != null)
+			w.count[0] += amount;
+	}
+
+	private void watchStorages() {
+		List<Watch> keep = new ArrayList<>();
+		for (CraftOrder o : orders) {
+			if (o.state != CraftOrder.State.RUNNING)
+				continue;
+			for (OrderStep s : o.steps) {
+				if (s.inFlightItems() <= 0 || !dev.travelboy.tomsapplicableenergies.toms.StorageNetworks.isStorage(s.network))
+					continue;
+				baseline(s.network, s.output);
+				Watch w = watch(s.network, s.output);
+				if (w != null && !keep.contains(w))
+					keep.add(w);
+			}
+		}
+		watches.retainAll(keep);
+		for (Watch w : keep) {
+			var access = dev.travelboy.tomsapplicableenergies.toms.StorageNetworks.access(w.network);
+			if (access == null)
+				continue;
+			int now = dev.travelboy.tomsapplicableenergies.toms.StorageNetworks.count(access, w.item);
+			int gained = now - w.count[0];
+			w.count[0] = now;
+			if (gained > 0)
+				onArrival(w.network, w.item, gained);
+		}
+	}
+
+	/** A finished item reached the storage of this network (seen by the watch, or another mod through the API). */
 	public static void onArrival(UUID network, ItemStack stack, int amount) {
 		count(amount, s -> s.network.equals(network) && ItemStack.isSameItemSameComponents(s.output, stack));
 	}
