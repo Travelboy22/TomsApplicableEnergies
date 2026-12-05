@@ -6,11 +6,15 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Server owners can change how orders behave in $(4)tomsapplicableenergies-server.toml$():$(li)how often a step sends ingredients,$(li)how many batches go out in one request,$(li)how many batches may be on the road at once,$(li)the largest order and the number of orders per network."
+      "text": "Server owners can change how orders behave in $(4)tomsapplicableenergies-server.toml$():$(li)how often a step sends ingredients,$(li)how many batches go out in one request,$(li)how many batches may be in a machine at once,$(li)the largest order and the number of orders per storage."
     },
     {
       "type": "patchouli:text",
-      "text": "A slow machine fills up if too many batches arrive at once. Lower the batches in flight if packages pile up in front of it, or raise them for a fast factory."
+      "text": "The $(4)provider$() section sets how often providers pull results, whether Pull and Block start on for new providers, and whether crafting on the spot and Mechanical patterns are allowed.$(br2)A slow machine fills up if too many batches arrive at once: lower the batches in flight."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Which blocks a provider crafts at on the spot is a block tag, $(4)tomsapplicableenergies:crafting_stations$(). By default it holds the crafting table.$(br2)In $(4)tomsapplicableenergies-client.toml$() each player can hide the craftable items or the Orders button in terminals."
     }
   ],
   "advancement": "tomsapplicableenergies:sub_components"
