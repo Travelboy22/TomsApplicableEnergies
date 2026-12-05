@@ -51,8 +51,8 @@
   "tomsapplicableenergies.provider.clear": "Clear",
   "tomsapplicableenergies.provider.mode.processing": "Processing",
   "tomsapplicableenergies.provider.mode.crafting": "Crafting",
-  "tomsapplicableenergies.provider.mode.processing.tip": "Processing: the ingredients are put into the machine as they are, and you set what comes out. For furnaces, basins, presses and any other machine. Click to switch to Crafting.",
-  "tomsapplicableenergies.provider.mode.crafting.tip": "Crafting: lay out a crafting table recipe. Facing a 3x3 grid of Mechanical Crafters, every ingredient goes into its own crafter. Facing a Crafting Table, the provider crafts it on the spot. Click to switch to Processing.",
+  "tomsapplicableenergies.provider.mode.processing.tip": "Processing: the ingredients are put into the machine as they are, and you set what comes out. For furnaces, basins, presses and any other machine. Click to switch mode.",
+  "tomsapplicableenergies.provider.mode.crafting.tip": "Crafting: lay out a crafting table recipe. Facing a 3x3 grid of Mechanical Crafters, every ingredient goes into its own crafter. Facing a Crafting Table, the provider crafts it on the spot. Click to switch mode.",
   "tomsapplicableenergies.provider.pull.on": "Pull: On",
   "tomsapplicableenergies.provider.pull.off": "Pull: Off",
   "tomsapplicableenergies.provider.pull.tip": "Pull results: the provider takes finished items out of the machine it faces and puts them into storage. Items pushed into the provider (by a hopper, chute or crafter) always go into storage too.",
@@ -70,5 +70,11 @@
   "tomsapplicableenergies.status.machine_busy": "Machine for %s is busy, retrying",
   "tomsapplicableenergies.status.broken_storage": "The Pattern Provider for %s is not cabled to the storage",
   "tomsapplicableenergies.status.broken_target": "The Pattern Provider for %s does not face a machine",
-  "tomsapplicableenergies.status.broken_recipe": "The crafting pattern for %s matches no recipe"
+  "tomsapplicableenergies.status.broken_recipe": "The crafting pattern for %s matches no recipe",
+  "tomsapplicableenergies.provider.mode.mechanical": "Mechanical",
+  "tomsapplicableenergies.provider.mode.mechanical.tip": "Mechanical (Create): a grid of up to 9x9 for a larger grid of Mechanical Crafters joined with a wrench. Lay it out from the top-left as you see the crafters from the front, and set the output by hand. Click to switch mode.",
+  "tomsapplicableenergies.provider.large.title": "Mechanical Crafting Grid",
+  "tomsapplicableenergies.provider.large.open": "Click to edit the 9x9 grid",
+  "tomsapplicableenergies.provider.large.size": "Uses %s x %s crafters",
+  "tomsapplicableenergies.provider.large.hint": "Pick an item on the right, click cells to place it, right-click to clear"
 }

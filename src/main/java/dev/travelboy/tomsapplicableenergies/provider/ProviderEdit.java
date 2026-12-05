@@ -51,21 +51,26 @@ public record ProviderEdit(BlockPos pos, int op, int pattern, int slot, ItemStac
 				int amount = Math.max(0, Math.min(Pattern.MAX_AMOUNT, e.amount));
 				switch (e.op) {
 					case SET_INPUT -> {
-						if (e.slot < 0 || e.slot >= Pattern.INPUTS)
+						int cells = p.mode == Pattern.Mode.MECHANICAL ? Pattern.INPUTS : Pattern.SMALL;
+						if (e.slot < 0 || e.slot >= cells)
 							return;
 						boolean clear = e.stack.isEmpty() || amount == 0;
 						p.inputs[e.slot] = clear ? ItemStack.EMPTY : e.stack.copyWithCount(1);
-						p.inputAmounts[e.slot] = clear ? 0 : (p.mode == Pattern.Mode.CRAFTING ? 1 : amount);
+						p.inputAmounts[e.slot] = clear ? 0 : (p.mode == Pattern.Mode.PROCESSING ? amount : 1);
 					}
 					case SET_OUTPUT -> {
-						if (e.slot < 0 || e.slot >= Pattern.OUTPUTS || p.mode == Pattern.Mode.CRAFTING)
+						int outs = p.mode == Pattern.Mode.PROCESSING ? Pattern.OUTPUTS : p.mode == Pattern.Mode.MECHANICAL ? 1 : 0;
+						if (e.slot < 0 || e.slot >= outs)
 							return;
 						boolean clear = e.stack.isEmpty() || amount == 0;
 						p.outputs[e.slot] = clear ? ItemStack.EMPTY : e.stack.copyWithCount(1);
 						p.outputAmounts[e.slot] = clear ? 0 : amount;
 					}
 					case SET_MODE -> {
-						Pattern.Mode mode = e.amount == 1 ? Pattern.Mode.CRAFTING : Pattern.Mode.PROCESSING;
+						Pattern.Mode[] modes = Pattern.Mode.values();
+						Pattern.Mode mode = e.amount >= 0 && e.amount < modes.length ? modes[e.amount] : Pattern.Mode.PROCESSING;
+						if (mode == Pattern.Mode.MECHANICAL && !PatternProviderBlockEntity.CREATE)
+							mode = Pattern.Mode.PROCESSING;
 						if (p.mode != mode) {
 							p.clear();
 							p.mode = mode;

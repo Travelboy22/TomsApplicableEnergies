@@ -19,13 +19,18 @@ import net.minecraft.world.level.Level;
 /**
  * One recipe in a Pattern Provider. Processing: up to 9 inputs and 3 outputs with amounts, pushed into the machine
  * as they are. Crafting: a 3x3 grid (one item per cell); the output comes from the crafting recipe it matches.
+ * Mechanical (needs Create): a grid of up to 9x9 cells for a larger grid of Mechanical Crafters, with the output set
+ * by hand.
  */
 public class Pattern {
-	public static final int INPUTS = 9;
+	/** Processing and Crafting use the first 9 cells; Mechanical uses all 81 (9 rows of 9). */
+	public static final int INPUTS = 81;
+	public static final int SMALL = 9;
+	public static final int LARGE_SIDE = 9;
 	public static final int OUTPUTS = 3;
 	public static final int MAX_AMOUNT = 999;
 
-	public enum Mode { PROCESSING, CRAFTING }
+	public enum Mode { PROCESSING, CRAFTING, MECHANICAL }
 
 	public Mode mode = Mode.PROCESSING;
 	/** Item (count 1) per input cell; empty for an unused cell. */
@@ -69,6 +74,22 @@ public class Pattern {
 		return in && out;
 	}
 
+	/** Rows and columns the Mechanical grid uses (from the top-left corner to the last filled cell). */
+	public int[] largeSize() {
+		int rows = 0, cols = 0;
+		for (int i = 0; i < INPUTS; i++)
+			if (!inputs[i].isEmpty()) {
+				rows = Math.max(rows, i / LARGE_SIDE + 1);
+				cols = Math.max(cols, i % LARGE_SIDE + 1);
+			}
+		return new int[] { rows, cols };
+	}
+
+	/** Whether this is the default, untouched pattern (nothing to save). */
+	public boolean isDefault() {
+		return isEmpty() && mode == Mode.PROCESSING;
+	}
+
 	/** The main output (first non-empty) with its amount as count, or empty. */
 	public ItemStack mainOutput() {
 		for (int i = 0; i < OUTPUTS; i++)
@@ -83,7 +104,7 @@ public class Pattern {
 		for (int i = 0; i < INPUTS; i++) {
 			if (inputs[i].isEmpty())
 				continue;
-			int amount = mode == Mode.CRAFTING ? 1 : Math.max(1, inputAmounts[i]);
+			int amount = mode == Mode.PROCESSING ? Math.max(1, inputAmounts[i]) : 1;
 			boolean merged = false;
 			for (ItemStack s : out) {
 				if (ItemStack.isSameItemSameComponents(s, inputs[i])) {
@@ -124,7 +145,7 @@ public class Pattern {
 	/** The 3x3 grid as a crafting input (crafting mode). */
 	public CraftingInput craftingInput() {
 		NonNullList<ItemStack> grid = NonNullList.withSize(9, ItemStack.EMPTY);
-		for (int i = 0; i < INPUTS; i++)
+		for (int i = 0; i < SMALL; i++)
 			grid.set(i, inputs[i].copyWithCount(1));
 		return CraftingInput.of(3, 3, grid);
 	}

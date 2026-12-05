@@ -87,6 +87,8 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 			refreshConnector();
 		if (pullResults && ticks % 10 == 0)
 			pullResults();
+		if (ticks % 20 == 0)
+			updateModeState();
 	}
 
 	private void refreshConnector() {
@@ -230,14 +232,10 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 				continue;
 			}
 
-			List<ItemStack> grid = null;
-			if (p.mode == Pattern.Mode.CRAFTING) {
-				grid = new ArrayList<>();
-				for (ItemStack cell : p.inputs)
-					grid.add(cell.isEmpty() ? ItemStack.EMPTY : cell.copyWithCount(1));
-			}
+			if (p.mode == Pattern.Mode.MECHANICAL && !CREATE)
+				return sent > 0 ? new FireResult.Sent(sent) : new FireResult.Broken("target");
 			Direction side = facing().getOpposite();
-			if (!fill(tpos, target, side, copies(need), grid, true))
+			if (!fill(tpos, target, side, copies(need), p, true))
 				return sent > 0 ? new FireResult.Sent(sent) : new FireResult.Busy();
 
 			List<ItemStack> taken = take(storage, need);
@@ -245,7 +243,7 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 				return sent > 0 ? new FireResult.Sent(sent) : new FireResult.Busy();
 			// filling only reports success when everything went in (Create's handlers may not shrink the list), so
 			// after a success nothing is handed back; after a failure everything taken goes back to storage
-			if (!fill(tpos, target, side, copies(taken), grid, false)) {
+			if (!fill(tpos, target, side, copies(taken), p, false)) {
 				for (ItemStack t : taken)
 					giveBack(storage, t);
 				return sent > 0 ? new FireResult.Sent(sent) : new FireResult.Busy();
@@ -260,10 +258,19 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 	 * Puts the items into the machine. With Create installed this goes through Create's unpacking handlers, which
 	 * also fill basins and 3x3 mechanical crafters; without it the items go into the machine's inventory as they are.
 	 */
-	private boolean fill(BlockPos tpos, BlockState target, Direction side, List<ItemStack> items, @Nullable List<ItemStack> grid,
-		boolean simulate) {
-		if (CREATE)
+	private boolean fill(BlockPos tpos, BlockState target, Direction side, List<ItemStack> items, Pattern p, boolean simulate) {
+		if (CREATE) {
+			if (p.mode == Pattern.Mode.MECHANICAL)
+				return dev.travelboy.tomsapplicableenergies.compat.CreateUnpacking.unpackLarge(level, tpos, target, side, items, p.inputs,
+					simulate);
+			List<ItemStack> grid = null;
+			if (p.mode == Pattern.Mode.CRAFTING) {
+				grid = new ArrayList<>();
+				for (int i = 0; i < Pattern.SMALL; i++)
+					grid.add(p.inputs[i].isEmpty() ? ItemStack.EMPTY : p.inputs[i].copyWithCount(1));
+			}
 			return dev.travelboy.tomsapplicableenergies.compat.CreateUnpacking.unpack(level, tpos, target, side, items, grid, simulate);
+		}
 		IItemHandler h = level.getCapability(Capabilities.ItemHandler.BLOCK, tpos, side);
 		if (h == null)
 			return false;
@@ -278,7 +285,7 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 		return true;
 	}
 
-	private static final boolean CREATE = net.neoforged.fml.ModList.get().isLoaded("create");
+	public static final boolean CREATE = net.neoforged.fml.ModList.get().isLoaded("create");
 
 	private boolean craftOnTable(Pattern p, IInventoryAccess storage, List<ItemStack> need) {
 		CraftingInput input = p.craftingInput();
@@ -461,9 +468,30 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 	public void patternsChanged() {
 		for (Pattern p : patterns)
 			p.updateCraftingOutput(level);
+		updateModeState();
 		setChanged();
 		if (level != null)
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+	}
+
+	/** Shows on the back of the block whether this provider processes, crafts or does both. */
+	private void updateModeState() {
+		if (level == null || level.isClientSide)
+			return;
+		boolean processing = false, crafting = false;
+		for (Pattern p : patterns) {
+			if (!p.isComplete())
+				continue;
+			if (p.mode == Pattern.Mode.PROCESSING)
+				processing = true;
+			else
+				crafting = true;
+		}
+		ProviderMode mode = processing && crafting ? ProviderMode.MIXED : processing ? ProviderMode.PROCESSING
+			: crafting ? ProviderMode.CRAFTING : ProviderMode.NONE;
+		BlockState state = getBlockState();
+		if (state.hasProperty(PatternProviderBlock.MODE) && state.getValue(PatternProviderBlock.MODE) != mode)
+			level.setBlock(worldPosition, state.setValue(PatternProviderBlock.MODE, mode), 3);
 	}
 
 	// ---------------------------------------------------------------------------------------------- menu
@@ -484,7 +512,8 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 		CompoundTag t = new CompoundTag();
 		ListTag list = new ListTag();
 		for (int i = 0; i < PATTERNS; i++) {
-			if (patterns[i].isEmpty())
+			// an empty pattern is still saved when its mode was changed, or the mode would be lost
+			if (patterns[i].isDefault())
 				continue;
 			CompoundTag e = patterns[i].save(reg);
 			e.putInt("Index", i);

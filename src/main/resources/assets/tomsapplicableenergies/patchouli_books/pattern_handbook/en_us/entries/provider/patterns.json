@@ -14,6 +14,10 @@
     },
     {
       "type": "patchouli:text",
+      "text": "$(4)Mechanical$() (with Create): a grid of up to 9x9 for a larger grid of Mechanical Crafters. Click the small grid to open the large editor: pick an item from your inventory on the right, click cells to place it, right-click to clear. Set the output by hand.$(br2)Lay the pattern out from the top-left, as you see the crafters from the front."
+    },
+    {
+      "type": "patchouli:text",
       "text": "$(4)Processing example:$() 1 Raw Iron in, 1 Iron Ingot out, for a furnace.$(br2)$(4)Crafting example:$() iron ingots in a V shape make a bucket.$(br2)$(4)Clear$() empties the pattern. Breaking the provider keeps its patterns on the item."
     }
   ]

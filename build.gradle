@@ -53,8 +53,8 @@ dependencies {
     compileOnly("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
     compileOnly "dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}"
     compileOnly "com.tterrag.registrate:Registrate:${registrate_version}"
-    // the dev-only showcase builds Create machines, which needs Ponder's classes to compile
-    gametestCompileOnly "net.createmod.ponder:ponder-neoforge:${ponder_version}"
+    // Create's block entities extend Ponder classes, so code touching them needs Ponder to compile
+    compileOnly "net.createmod.ponder:ponder-neoforge:${ponder_version}"
     // -PnoCreate=true runs the game and tests without Create, to check the mod works alone
     if (!(project.hasProperty('noCreate') && project.noCreate == 'true')) {
         localRuntime("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }

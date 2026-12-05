@@ -98,7 +98,7 @@ public final class ShowcaseCommand {
 		set(level, p(3, 0, 0), Content.craftingTerminal.get().defaultBlockState().setValue(AbstractStorageTerminalBlock.FACING, Direction.NORTH));
 
 		// --- One cable from the connector past every station ---------------------------------------------------
-		for (int x = 3; x <= 17; x++)
+		for (int x = 3; x <= 21; x++)
 			cable(level, p(x, 0, -1));
 
 		// --- Station 1: furnace, provider on top facing down -------------------------------------------------
@@ -157,6 +157,42 @@ public final class ShowcaseCommand {
 			List.of(stack(AllItems.ANDESITE_ALLOY.get(), 1)));
 		mixer.patternsChanged();
 
+		// --- Station 5: a 5x5 grid of mechanical crafters for a Mechanical pattern (Crushing Wheel) ------------
+		List<BlockPos> big = new ArrayList<>();
+		for (int y = 4; y >= 0; y--)
+			for (int x = 22; x <= 26; x++) {
+				BlockPos c = p(x, y, -2);
+				Direction to = x == 22 ? (y == 0 ? Direction.WEST : Direction.DOWN) : Direction.WEST;
+				set(level, c, crafter(to));
+				big.add(c);
+			}
+		MechanicalCrafterBlockEntity bigController = (MechanicalCrafterBlockEntity) level.getBlockEntity(big.get(0));
+		ConnectedInputHandler.initAndAddAll(level, bigController, big.subList(1, big.size()));
+		bigController.setChanged();
+		bigController.connectivityChanged();
+		set(level, p(27, 2, -2), AllBlocks.COGWHEEL.getDefaultState().setValue(CogWheelBlock.AXIS, Direction.Axis.Z));
+		motor(level, p(27, 2, -3), Direction.SOUTH, 128);
+		PatternProviderBlockEntity wheel = provider(level, p(21, 0, -2), Direction.EAST, false);
+		Item A = AllItems.ANDESITE_ALLOY.get(), P = Items.OAK_PLANKS, T = Items.STONE;
+		Item[][] rows = {
+			{ null, A, A, A, null },
+			{ A, A, P, A, A },
+			{ A, P, T, P, A },
+			{ A, A, P, A, A },
+			{ null, A, A, A, null } };
+		Pattern wp = wheel.patterns[0];
+		wp.clear();
+		wp.mode = Pattern.Mode.MECHANICAL;
+		for (int r = 0; r < 5; r++)
+			for (int c = 0; c < 5; c++)
+				if (rows[r][c] != null) {
+					wp.inputs[r * 9 + c] = new ItemStack(rows[r][c]);
+					wp.inputAmounts[r * 9 + c] = 1;
+				}
+		wp.outputs[0] = new ItemStack(AllBlocks.CRUSHING_WHEEL.get());
+		wp.outputAmounts[0] = 2;
+		wheel.patternsChanged();
+
 		labels(level, source);
 		if (!standalone)
 			return;
@@ -199,6 +235,12 @@ public final class ShowcaseCommand {
 			"crafter points back into the provider,",
 			"which puts the result into storage.",
 			"Patterns: bucket, nuggets, shears, iron bars.");
+		text(quiet, 24.5, 6.6, -1.5, "Large Mechanical Crafters",
+			"A 5x5 grid joined with a wrench. The provider",
+			"on the left holds a Mechanical pattern: a grid",
+			"of up to 9x9, set in its large grid editor.",
+			"Order a Crushing Wheel: it needs alloy from",
+			"the mixer, planks and stone from the others.");
 		text(quiet, 17.5, 3.8, -1.5, "Mixer",
 			"The provider fills the basin with",
 			"andesite and an iron nugget. The mixer",
@@ -302,21 +344,21 @@ public final class ShowcaseCommand {
 
 	private static void clear(ServerLevel level, CommandSourceStack source) {
 		CommandSourceStack quiet = source.getServer().createCommandSourceStack().withLevel(level).withSuppressedOutput();
-		run(quiet, "kill @e[type=text_display,tag=" + TAG + "," + String.format("x=%d,y=%d,z=%d,dx=30,dy=12,dz=20", ORIGIN.getX() + (-6), ORIGIN.getY() - 2, ORIGIN.getZ() + (-8)) + "]");
+		run(quiet, "kill @e[type=text_display,tag=" + TAG + "," + String.format("x=%d,y=%d,z=%d,dx=36,dy=12,dz=20", ORIGIN.getX() + (-6), ORIGIN.getY() - 2, ORIGIN.getZ() + (-8)) + "]");
 		// orders from an earlier build would compete for the new build's results
 		dev.travelboy.tomsapplicableenergies.order.OrderManager orders = dev.travelboy.tomsapplicableenergies.order.OrderManager.get(source.getServer());
 		orders.all().clear();
 		orders.setDirty();
-		for (BlockPos pos : BlockPos.betweenClosed(p(-6, -1, -8), p(24, 9, 12)))
+		for (BlockPos pos : BlockPos.betweenClosed(p(-6, -1, -8), p(30, 9, 12)))
 			if (level.getBlockEntity(pos) instanceof Container c)
 				c.clearContent();
 		for (BlockPos pos : BlockPos.betweenClosed(p(-6, 0, -8), p(24, 9, 12)))
 			level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16);
-		for (BlockPos pos : BlockPos.betweenClosed(p(-6, -1, -8), p(24, -1, 12)))
+		for (BlockPos pos : BlockPos.betweenClosed(p(-6, -1, -8), p(30, -1, 12)))
 			level.setBlock(pos, Blocks.POLISHED_ANDESITE.defaultBlockState(), 2 | 16);
-		run(quiet, String.format("kill @e[type=item,x=%d,y=%d,z=%d,dx=31,dy=12,dz=21]", ORIGIN.getX() - 6, ORIGIN.getY() - 2,
+		run(quiet, String.format("kill @e[type=item,x=%d,y=%d,z=%d,dx=37,dy=12,dz=21]", ORIGIN.getX() - 6, ORIGIN.getY() - 2,
 			ORIGIN.getZ() - 8));
-		run(quiet, "kill @e[type=create:package," + String.format("x=%d,y=%d,z=%d,dx=30,dy=12,dz=20", ORIGIN.getX() + (-6), ORIGIN.getY() - 2, ORIGIN.getZ() + (-8)) + "]");
+		run(quiet, "kill @e[type=create:package," + String.format("x=%d,y=%d,z=%d,dx=36,dy=12,dz=20", ORIGIN.getX() + (-6), ORIGIN.getY() - 2, ORIGIN.getZ() + (-8)) + "]");
 	}
 
 	private static void run(CommandSourceStack source, String command) {

@@ -1,0 +1,6 @@
+{
+  "parent": "tomsapplicableenergies:block/pattern_provider_base",
+  "textures": {
+    "mode": "tomsapplicableenergies:block/pattern_provider_mode_none"
+  }
+}

@@ -6,15 +6,15 @@ This is the **Minecraft 1.21.1 / NeoForge** version, on the `1.21.1` branch.
 
 ## How to set it up
 
-1. Put a **Pattern Provider** on your Tom's Inventory Cable (or next to the Inventory Connector) and face it at a machine: on top of a furnace, or on a crafting table. Click the machine with it to place it facing that machine.
-2. Right-click it and write patterns: *Processing* (ingredients in, results out) or *Crafting* (a crafting table recipe).
+1. Put a **Pattern Provider** on your Tom's Inventory Cable (or next to the Inventory Connector) and face it at a machine: on top of a furnace, or on a crafting table. It always faces the block you click when placing it (sneak if the machine opens a screen); the arrows on its sides point there.
+2. Right-click it and write patterns: *Processing* (ingredients in, results out), *Crafting* (a crafting table recipe) or, with Create, *Mechanical* (a grid of up to 9x9 for a large grid of Mechanical Crafters).
 3. Turn on **Pull** to take results back out of the machine, or send the machine's output into the provider.
 
 Everything your providers can make shows up in Tom's Storage and Crafting Terminals.
 
 ## Features
 
-- **Pattern Provider:** a Tom's storage block that holds 9 patterns and fills the machine it faces straight from storage. Facing a crafting table it crafts on the spot. *Pull* takes results back out; *Block* waits until the machine has used up the last batch. Patterns stay on the item when it is broken.
+- **Pattern Provider:** a Tom's storage block that holds 9 patterns and fills the machine it faces straight from storage. Arrows on its sides point at that machine, and its back shows whether it processes (gear), crafts (grid) or both. Facing a crafting table it crafts on the spot. *Pull* takes results back out; *Block* waits until the machine has used up the last batch. Patterns stay on the item when it is broken.
 - **Ordering from the terminal:** craftable items are listed next to your stored items. Items you have none of are dimmed and marked *Craft*; click one to order it, or middle-click any craftable item to order more. The order screen shows what will be crafted, what is taken from storage and what is missing.
 - **Chains:** if an ingredient is short and another pattern makes it, that pattern runs first, across machines.
 - **Orders list:** the button left of the terminal shows every order with progress, its status and a cancel button.
@@ -24,7 +24,7 @@ Server config `tomsapplicableenergies-server.toml`: request interval, batches pe
 
 ## With other mods
 
-- **Create** (optional): providers fill machines the way a Create packager unpacks, so they also fill basins and 3x3 grids of mechanical crafters, and any machine Create add-ons register.
+- **Create** (optional): providers fill machines the way a Create packager unpacks, so they also fill basins and grids of mechanical crafters (3x3 with a Crafting pattern, up to 9x9 with a Mechanical pattern, for recipes such as the Crushing Wheel), and any machine Create add-ons register.
 - **Tom's Creative Crafting** (optional): with both installed, Create factory gauges appear in the same terminal list and order screen, and patterns and gauges can use each other's results.
 
 Other mods can add their own recipes through `dev.travelboy.tomsapplicableenergies.api.TaeApi` and a `SourceProvider`.

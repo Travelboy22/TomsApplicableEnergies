@@ -13,6 +13,7 @@ import dev.travelboy.tomsapplicableenergies.provider.ProviderEdit;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -23,12 +24,14 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Edits the provider's patterns. Pattern cells are ghost slots: click with an item to set it, click with an empty
- * hand to add one, right-click to take one away (Shift: 10 at a time, or clear), or scroll over a cell.
+ * hand to add one, right-click to take one away (Shift: 10 at a time, or clear), or scroll over a cell. In
+ * Mechanical mode the 3x3 area shows a small 9x9 preview; clicking it opens the {@link LargeGridScreen}.
  */
 public class PatternProviderScreen extends AbstractContainerScreen<PatternProviderMenu> {
-	private static final int GRID_X = 8, GRID_Y = 62, OUT_X = 98, CELL = 18;
+	static final int GRID_X = 8, GRID_Y = 62, OUT_X = 88, CELL = 18, SET_X = 110, SET_W = 60;
+	private static final int MINI = 6;
 
-	private int selected;
+	int selected;
 	private Button modeButton, pullButton, blockingButton;
 
 	public PatternProviderScreen(PatternProviderMenu menu, Inventory inv, Component title) {
@@ -39,13 +42,13 @@ public class PatternProviderScreen extends AbstractContainerScreen<PatternProvid
 	}
 
 	@Nullable
-	private PatternProviderBlockEntity be() {
+	PatternProviderBlockEntity be() {
 		return minecraft != null && minecraft.level != null
 			&& minecraft.level.getBlockEntity(menu.pos) instanceof PatternProviderBlockEntity p ? p : null;
 	}
 
 	@Nullable
-	private Pattern pattern() {
+	Pattern pattern() {
 		PatternProviderBlockEntity be = be();
 		return be == null ? null : be.patterns[selected];
 	}
@@ -55,25 +58,31 @@ public class PatternProviderScreen extends AbstractContainerScreen<PatternProvid
 		super.init();
 		modeButton = addRenderableWidget(Button.builder(Component.empty(), b -> {
 			Pattern p = pattern();
-			if (p != null)
-				send(ProviderEdit.SET_MODE, 0, ItemStack.EMPTY, p.mode == Pattern.Mode.CRAFTING ? 0 : 1);
+			if (p != null) {
+				int modes = PatternProviderBlockEntity.CREATE ? 3 : 2;
+				send(ProviderEdit.SET_MODE, 0, ItemStack.EMPTY, (p.mode.ordinal() + 1) % modes);
+			}
 		}).bounds(leftPos + 8, topPos + 40, 80, 18).build());
 		pullButton = addRenderableWidget(Button.builder(Component.empty(), b -> {
 			PatternProviderBlockEntity be = be();
 			if (be != null)
 				send(ProviderEdit.SET_PULL, 0, ItemStack.EMPTY, be.pullResults ? 0 : 1);
-		}).bounds(leftPos + 120, topPos + 62, 50, 18).build());
+		}).bounds(leftPos + SET_X, topPos + 62, SET_W, 18).build());
 		blockingButton = addRenderableWidget(Button.builder(Component.empty(), b -> {
 			PatternProviderBlockEntity be = be();
 			if (be != null)
 				send(ProviderEdit.SET_BLOCKING, 0, ItemStack.EMPTY, be.blocking ? 0 : 1);
-		}).bounds(leftPos + 120, topPos + 84, 50, 18).build());
+		}).bounds(leftPos + SET_X, topPos + 84, SET_W, 18).build());
 		addRenderableWidget(Button.builder(Component.translatable("tomsapplicableenergies.provider.clear"),
-			b -> send(ProviderEdit.CLEAR, 0, ItemStack.EMPTY, 0)).bounds(leftPos + 120, topPos + 106, 50, 18).build());
+			b -> send(ProviderEdit.CLEAR, 0, ItemStack.EMPTY, 0)).bounds(leftPos + SET_X, topPos + 106, SET_W, 18).build());
 	}
 
-	private void send(int op, int slot, ItemStack stack, int amount) {
+	void send(int op, int slot, ItemStack stack, int amount) {
 		PacketDistributor.sendToServer(new ProviderEdit(menu.pos, op, selected, slot, stack, amount));
+	}
+
+	private static String modeKey(Pattern.Mode mode) {
+		return "tomsapplicableenergies.provider.mode." + mode.name().toLowerCase(java.util.Locale.ROOT);
 	}
 
 	@Override
@@ -83,14 +92,12 @@ public class PatternProviderScreen extends AbstractContainerScreen<PatternProvid
 		Pattern p = pattern();
 		if (be == null || p == null)
 			return;
-		modeButton.setMessage(Component.translatable(p.mode == Pattern.Mode.CRAFTING
-			? "tomsapplicableenergies.provider.mode.crafting" : "tomsapplicableenergies.provider.mode.processing"));
-		modeButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(
-			p.mode == Pattern.Mode.CRAFTING ? "tomsapplicableenergies.provider.mode.crafting.tip" : "tomsapplicableenergies.provider.mode.processing.tip")));
+		modeButton.setMessage(Component.translatable(modeKey(p.mode)));
+		modeButton.setTooltip(Tooltip.create(Component.translatable(modeKey(p.mode) + ".tip")));
 		pullButton.setMessage(Component.translatable(be.pullResults ? "tomsapplicableenergies.provider.pull.on" : "tomsapplicableenergies.provider.pull.off"));
-		pullButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("tomsapplicableenergies.provider.pull.tip")));
+		pullButton.setTooltip(Tooltip.create(Component.translatable("tomsapplicableenergies.provider.pull.tip")));
 		blockingButton.setMessage(Component.translatable(be.blocking ? "tomsapplicableenergies.provider.blocking.on" : "tomsapplicableenergies.provider.blocking.off"));
-		blockingButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("tomsapplicableenergies.provider.blocking.tip")));
+		blockingButton.setTooltip(Tooltip.create(Component.translatable("tomsapplicableenergies.provider.blocking.tip")));
 	}
 
 	// ------------------------------------------------------------------------------------------- layout helpers
@@ -102,12 +109,22 @@ public class PatternProviderScreen extends AbstractContainerScreen<PatternProvid
 	private int outX() { return leftPos + OUT_X; }
 	private int outY(int i) { return topPos + GRID_Y + i * CELL; }
 
+	/** Output slots shown for this mode: 3 for processing, 1 (set by hand) for mechanical, 1 (worked out) for crafting. */
+	private static int outputs(Pattern p) {
+		return p.mode == Pattern.Mode.PROCESSING ? Pattern.OUTPUTS : 1;
+	}
+
+	private int outSlotY(Pattern p, int i) {
+		return p.mode == Pattern.Mode.PROCESSING ? outY(i) : outY(1);
+	}
+
 	private static boolean in(double mx, double my, int x, int y) {
 		return mx >= x && my >= y && mx < x + 16 && my < y + 16;
 	}
 
-	private void slot(GuiGraphics g, int x, int y) {
-		TomsGui.slot(g, x, y);
+	private boolean inMini(double mx, double my) {
+		int x = leftPos + GRID_X, y = topPos + GRID_Y;
+		return mx >= x && my >= y && mx < x + 9 * MINI && my < y + 9 * MINI;
 	}
 
 	// ------------------------------------------------------------------------------------------- drawing
@@ -115,14 +132,14 @@ public class PatternProviderScreen extends AbstractContainerScreen<PatternProvid
 	@Override
 	protected void renderBg(GuiGraphics g, float partial, int mx, int my) {
 		TomsGui.panel(g, leftPos, topPos, imageWidth, imageHeight);
-		for (Slot s : slotsList())
-			slot(g, leftPos + s.x, topPos + s.y);
+		for (net.minecraft.world.inventory.Slot s : menu.slots)
+			TomsGui.slot(g, leftPos + s.x, topPos + s.y);
 
 		PatternProviderBlockEntity be = be();
 		if (be == null)
 			return;
 		for (int i = 0; i < PatternProviderBlockEntity.PATTERNS; i++) {
-			slot(g, tabX(i), tabY());
+			TomsGui.slot(g, tabX(i), tabY());
 			if (i == selected)
 				g.fill(tabX(i), tabY(), tabX(i) + 16, tabY() + 16, 0xFFB08C50);
 			ItemStack out = be.patterns[i].mainOutput();
@@ -132,23 +149,34 @@ public class PatternProviderScreen extends AbstractContainerScreen<PatternProvid
 				g.drawString(font, String.valueOf(i + 1), tabX(i) + 5, tabY() + 4, 0xFF404040, false);
 		}
 		Pattern p = be.patterns[selected];
-		for (int i = 0; i < Pattern.INPUTS; i++) {
-			slot(g, inX(i), inY(i));
-			if (!p.inputs[i].isEmpty()) {
-				g.renderItem(p.inputs[i], inX(i), inY(i));
-				if (p.mode == Pattern.Mode.PROCESSING)
-					g.renderItemDecorations(font, p.inputs[i], inX(i), inY(i), String.valueOf(p.inputAmounts[i]));
+		if (p.mode == Pattern.Mode.MECHANICAL) {
+			// a small 9x9 preview; click it to edit the full grid
+			int x0 = leftPos + GRID_X, y0 = topPos + GRID_Y;
+			TomsGui.inset(g, x0, y0, 9 * MINI, 9 * MINI);
+			for (int i = 0; i < Pattern.INPUTS; i++) {
+				int x = x0 + (i % 9) * MINI, y = y0 + (i / 9) * MINI;
+				g.fill(x, y, x + MINI - 1, y + MINI - 1, p.inputs[i].isEmpty() ? 0xFF9E9E9E : 0xFF4A3418);
+			}
+			if (inMini(mx, my))
+				g.fill(x0, y0, x0 + 9 * MINI, y0 + 9 * MINI, 0x40FFFFFF);
+		} else {
+			for (int i = 0; i < Pattern.SMALL; i++) {
+				TomsGui.slot(g, inX(i), inY(i));
+				if (!p.inputs[i].isEmpty()) {
+					g.renderItem(p.inputs[i], inX(i), inY(i));
+					if (p.mode == Pattern.Mode.PROCESSING)
+						g.renderItemDecorations(font, p.inputs[i], inX(i), inY(i), String.valueOf(p.inputAmounts[i]));
+				}
 			}
 		}
 		// arrow
-		int ax = leftPos + 66, ay = topPos + GRID_Y + 20;
-		g.fill(ax, ay + 3, ax + 20, ay + 7, 0xFF8B8B8B);
+		int ax = leftPos + 64, ay = topPos + GRID_Y + 20;
+		g.fill(ax, ay + 3, ax + 16, ay + 7, 0xFF8B8B8B);
 		for (int k = 0; k < 6; k++)
-			g.fill(ax + 20 + k, ay + k - 1, ax + 21 + k, ay + 11 - k, 0xFF8B8B8B);
-		int outs = p.mode == Pattern.Mode.CRAFTING ? 1 : Pattern.OUTPUTS;
-		for (int i = 0; i < outs; i++) {
-			int y = p.mode == Pattern.Mode.CRAFTING ? outY(1) : outY(i);
-			slot(g, outX(), y);
+			g.fill(ax + 16 + k, ay + k - 1, ax + 17 + k, ay + 11 - k, 0xFF8B8B8B);
+		for (int i = 0; i < outputs(p); i++) {
+			int y = outSlotY(p, i);
+			TomsGui.slot(g, outX(), y);
 			if (!p.outputs[i].isEmpty()) {
 				g.renderItem(p.outputs[i], outX(), y);
 				g.renderItemDecorations(font, p.outputs[i], outX(), y, String.valueOf(p.outputAmounts[i]));
@@ -156,20 +184,11 @@ public class PatternProviderScreen extends AbstractContainerScreen<PatternProvid
 		}
 	}
 
-	private List<Slot> slotsList() {
-		List<Slot> out = new ArrayList<>();
-		for (net.minecraft.world.inventory.Slot s : menu.slots)
-			out.add(new Slot(s.x, s.y));
-		return out;
-	}
-
-	private record Slot(int x, int y) {}
-
 	@Override
 	protected void renderLabels(GuiGraphics g, int mx, int my) {
 		g.drawString(font, title, titleLabelX, titleLabelY, 0xFF404040, false);
 		g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0xFF404040, false);
-		g.drawString(font, Component.translatable("tomsapplicableenergies.provider.settings"), 120, 50, 0xFF404040, false);
+		g.drawString(font, Component.translatable("tomsapplicableenergies.provider.settings"), SET_X, 50, 0xFF404040, false);
 		PatternProviderBlockEntity be = be();
 		if (be != null && minecraft != null && minecraft.level != null) {
 			BlockState target = minecraft.level.getBlockState(be.targetPos());
@@ -196,19 +215,24 @@ public class PatternProviderScreen extends AbstractContainerScreen<PatternProvid
 				return;
 			}
 		}
+		if (p.mode == Pattern.Mode.MECHANICAL && inMini(mx, my)) {
+			int[] size = p.largeSize();
+			g.renderComponentTooltip(font, List.of(Component.translatable("tomsapplicableenergies.provider.large.open"),
+				Component.translatable("tomsapplicableenergies.provider.large.size", size[0], size[1]).withStyle(ChatFormatting.GRAY)), mx, my);
+			return;
+		}
 		ItemStack hovered = ItemStack.EMPTY;
 		boolean editable = false;
-		for (int i = 0; i < Pattern.INPUTS; i++)
-			if (in(mx, my, inX(i), inY(i))) {
-				hovered = p.inputs[i];
-				editable = true;
-			}
-		int outs = p.mode == Pattern.Mode.CRAFTING ? 1 : Pattern.OUTPUTS;
-		for (int i = 0; i < outs; i++) {
-			int y = p.mode == Pattern.Mode.CRAFTING ? outY(1) : outY(i);
-			if (in(mx, my, outX(), y)) {
+		if (p.mode != Pattern.Mode.MECHANICAL)
+			for (int i = 0; i < Pattern.SMALL; i++)
+				if (in(mx, my, inX(i), inY(i))) {
+					hovered = p.inputs[i];
+					editable = true;
+				}
+		for (int i = 0; i < outputs(p); i++) {
+			if (in(mx, my, outX(), outSlotY(p, i))) {
 				hovered = p.outputs[i];
-				editable = p.mode == Pattern.Mode.PROCESSING;
+				editable = p.mode != Pattern.Mode.CRAFTING;
 			}
 		}
 		if (!editable && hovered.isEmpty())
@@ -234,14 +258,21 @@ public class PatternProviderScreen extends AbstractContainerScreen<PatternProvid
 		}
 		Pattern p = pattern();
 		if (p != null) {
-			for (int i = 0; i < Pattern.INPUTS; i++)
-				if (in(mx, my, inX(i), inY(i))) {
-					clickCell(ProviderEdit.SET_INPUT, i, p.inputs[i], p.inputAmounts[i], button);
+			if (p.mode == Pattern.Mode.MECHANICAL) {
+				if (inMini(mx, my)) {
+					minecraft.setScreen(new LargeGridScreen(this));
 					return true;
 				}
-			if (p.mode == Pattern.Mode.PROCESSING)
-				for (int i = 0; i < Pattern.OUTPUTS; i++)
-					if (in(mx, my, outX(), outY(i))) {
+			} else {
+				for (int i = 0; i < Pattern.SMALL; i++)
+					if (in(mx, my, inX(i), inY(i))) {
+						clickCell(ProviderEdit.SET_INPUT, i, p.inputs[i], p.inputAmounts[i], button);
+						return true;
+					}
+			}
+			if (p.mode != Pattern.Mode.CRAFTING)
+				for (int i = 0; i < outputs(p); i++)
+					if (in(mx, my, outX(), outSlotY(p, i))) {
 						clickCell(ProviderEdit.SET_OUTPUT, i, p.outputs[i], p.outputAmounts[i], button);
 						return true;
 					}
@@ -268,14 +299,15 @@ public class PatternProviderScreen extends AbstractContainerScreen<PatternProvid
 		Pattern p = pattern();
 		if (p != null && sy != 0) {
 			int d = sy > 0 ? 1 : -1;
-			for (int i = 0; i < Pattern.INPUTS; i++)
-				if (in(mx, my, inX(i), inY(i)) && !p.inputs[i].isEmpty()) {
-					send(ProviderEdit.SET_INPUT, i, p.inputs[i], p.inputAmounts[i] + d);
-					return true;
-				}
 			if (p.mode == Pattern.Mode.PROCESSING)
-				for (int i = 0; i < Pattern.OUTPUTS; i++)
-					if (in(mx, my, outX(), outY(i)) && !p.outputs[i].isEmpty()) {
+				for (int i = 0; i < Pattern.SMALL; i++)
+					if (in(mx, my, inX(i), inY(i)) && !p.inputs[i].isEmpty()) {
+						send(ProviderEdit.SET_INPUT, i, p.inputs[i], p.inputAmounts[i] + d);
+						return true;
+					}
+			if (p.mode != Pattern.Mode.CRAFTING)
+				for (int i = 0; i < outputs(p); i++)
+					if (in(mx, my, outX(), outSlotY(p, i)) && !p.outputs[i].isEmpty()) {
 						send(ProviderEdit.SET_OUTPUT, i, p.outputs[i], p.outputAmounts[i] + d);
 						return true;
 					}

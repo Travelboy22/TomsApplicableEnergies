@@ -24,19 +24,22 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * A Tom's Simple Storage node: joins the cable network like a terminal and faces the machine it fills. Place it by
- * clicking the machine. Cables connect on every side except the front.
+ * A Tom's Simple Storage node: joins the cable network like a terminal and faces the machine it fills. It always faces
+ * the block it was placed against (arrows on its sides point there). Cables connect on every side except the front.
  */
 public class PatternProviderBlock extends BaseEntityBlock implements IInventoryCable {
 	public static final DirectionProperty FACING = BlockStateProperties.FACING;
+	/** What the provider's patterns do, shown on the back of the block. */
+	public static final EnumProperty<ProviderMode> MODE = EnumProperty.create("mode", ProviderMode.class);
 	public static final MapCodec<PatternProviderBlock> CODEC = simpleCodec(PatternProviderBlock::new);
 
 	public PatternProviderBlock(Properties props) {
 		super(props);
-		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(MODE, ProviderMode.NONE));
 	}
 
 	@Override
@@ -46,14 +49,13 @@ public class PatternProviderBlock extends BaseEntityBlock implements IInventoryC
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(FACING);
+		builder.add(FACING, MODE);
 	}
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+		// always face the block that was clicked (sneaking or not): that is the machine it fills
 		Direction face = ctx.getClickedFace().getOpposite();
-		if (ctx.getPlayer() != null && ctx.getPlayer().isShiftKeyDown())
-			face = face.getOpposite();
 		return defaultBlockState().setValue(FACING, face);
 	}
 

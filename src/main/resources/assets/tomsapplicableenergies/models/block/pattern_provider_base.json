@@ -2,10 +2,11 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "particle": "toms_storage:block/inventory_interface",
-    "side": "toms_storage:block/inventory_interface",
-    "front": "toms_storage:block/trim",
-    "overlay": "tomsapplicableenergies:block/pattern_provider_overlay"
+    "particle": "toms_storage:block/trim",
+    "front": "toms_storage:block/inventory_interface",
+    "side": "toms_storage:block/trim",
+    "arrow": "tomsapplicableenergies:block/pattern_provider_arrow",
+    "mode": "tomsapplicableenergies:block/pattern_provider_mode_none"
   },
   "elements": [
     {
@@ -48,19 +49,38 @@
     },
     {
       "from": [
-        0,
-        0,
+        -0.01,
+        -0.01,
         -0.01
       ],
       "to": [
-        16,
-        16,
-        0
+        16.01,
+        16.01,
+        16.01
       ],
       "faces": {
-        "north": {
-          "texture": "#overlay",
-          "cullface": "north"
+        "east": {
+          "texture": "#arrow",
+          "cullface": "east",
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#arrow",
+          "cullface": "west",
+          "rotation": 270
+        },
+        "up": {
+          "texture": "#arrow",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#arrow",
+          "cullface": "down",
+          "rotation": 180
+        },
+        "south": {
+          "texture": "#mode",
+          "cullface": "south"
         }
       }
     }

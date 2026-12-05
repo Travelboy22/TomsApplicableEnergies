@@ -17,7 +17,7 @@
     {
       "type": "patchouli:spotlight",
       "item": "create:mechanical_crafter",
-      "text": "With Create installed: facing a 3x3 grid of Mechanical Crafters (joined with a wrench), each ingredient goes into its own crafter. Point the last crafter into the provider to catch the result.",
+      "text": "With Create installed: facing a grid of Mechanical Crafters (joined with a wrench), each ingredient goes into its own crafter: a Crafting pattern for 3x3, a Mechanical pattern for anything up to 9x9 (Crushing Wheels need 5x5). Point the last crafter into the provider to catch the result.",
       "flag": "mod:create"
     },
     {
