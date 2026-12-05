@@ -1,0 +1,26 @@
+{
+  "name": "The Pattern Provider",
+  "icon": "tomsapplicableenergies:pattern_provider",
+  "category": "tomscreativecrafting:provider",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "tomsapplicableenergies:pattern_provider",
+      "text": "The Pattern Provider is a Tom's storage block. Put it on your Inventory Cable, or next to the connector, and face it at a machine. It fills that machine with ingredients straight from your storage."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Placing:$() click the machine with the provider, so its front, the recipe card, faces the machine. Sneak while placing to face it the other way.$(br2)Cables connect to every side except the front. Its screen shows what it $(4)fills$(), so you can check it faces the right block."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A provider holds $(4)9 patterns$(). Each pattern is one recipe: what goes in and what comes out. Everything the providers on your storage can make shows up in the storage terminal, ready to order.$(br2)Use one provider per machine."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tomsapplicableenergies:pattern_provider",
+      "text": "Planks, Inventory Cables, Inventory Interfaces and a crafting table."
+    }
+  ]
+}

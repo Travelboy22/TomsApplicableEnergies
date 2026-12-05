@@ -1,0 +1,16 @@
+{
+  "name": "Results and Settings",
+  "icon": "minecraft:hopper",
+  "category": "tomscreativecrafting:provider",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Results come back to storage two ways, and both count for orders:$(li)$(4)Pull: On$(): the provider takes finished items out of the machine it faces.$(li)Anything $(4)pushed into the provider$() goes into storage: a hopper, a chute, or the last mechanical crafter pointing into it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Block: On$() (blocking mode): the provider waits until the machine has used up the ingredients of the last batch before it pushes the next one. Turn it on when several recipes share one machine, so they do not mix.$(br2)Pull only takes items that a pattern makes, never ingredients."
+    }
+  ]
+}

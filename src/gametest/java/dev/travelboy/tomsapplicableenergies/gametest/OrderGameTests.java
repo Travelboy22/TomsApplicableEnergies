@@ -1,0 +1,286 @@
+package dev.travelboy.tomsapplicableenergies.gametest;
+
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+import com.tom.storagemod.Content;
+import com.tom.storagemod.block.AbstractStorageTerminalBlock;
+import com.tom.storagemod.block.entity.StorageTerminalBlockEntity;
+
+import dev.travelboy.tomsapplicableenergies.net.ServerHandlers;
+import dev.travelboy.tomsapplicableenergies.order.CraftOrder;
+import dev.travelboy.tomsapplicableenergies.order.OrderManager;
+import dev.travelboy.tomsapplicableenergies.order.OrderStep;
+import dev.travelboy.tomsapplicableenergies.order.Planner;
+import dev.travelboy.tomsapplicableenergies.provider.Pattern;
+import dev.travelboy.tomsapplicableenergies.provider.PatternProviderBlock;
+import dev.travelboy.tomsapplicableenergies.provider.PatternProviderBlockEntity;
+import dev.travelboy.tomsapplicableenergies.provider.ProviderContent;
+import dev.travelboy.tomsapplicableenergies.toms.TerminalLinks;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * Dev-only tests (not in the mod jar). Each test builds: chest, Tom's Inventory Connector, Storage Terminal, a cable
+ * to a Pattern Provider, and the machine the provider faces (a furnace or a crafting table). Nothing needs Create.
+ */
+@GameTestHolder("tomsapplicableenergies")
+@PrefixGameTestTemplate(false)
+public class OrderGameTests {
+	private static final String T = "empty";
+	private static final BlockPos CHEST = new BlockPos(1, 1, 2);
+	private static final BlockPos CONNECTOR = new BlockPos(2, 1, 2);
+	private static final BlockPos TERMINAL = new BlockPos(2, 1, 3);
+	private static final BlockPos MACHINE = new BlockPos(5, 1, 4);
+	private static final BlockPos PROVIDER = new BlockPos(5, 2, 4);
+
+	private record Rig(GameTestHelper h, PatternProviderBlockEntity provider) {
+		/** Storage plus a provider on top of {@code machine}, facing down into it. */
+		static Rig build(GameTestHelper h, net.minecraft.world.level.block.Block machine) {
+			for (int x = 0; x < 8; x++)
+				for (int z = 0; z < 7; z++)
+					h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+			h.setBlock(CHEST, Blocks.CHEST);
+			h.setBlock(CONNECTOR, Content.connector.get());
+			h.setBlock(TERMINAL, Content.terminal.get().defaultBlockState().setValue(AbstractStorageTerminalBlock.FACING, Direction.NORTH));
+			for (BlockPos c : new BlockPos[] { new BlockPos(2, 2, 2), new BlockPos(3, 2, 2), new BlockPos(4, 2, 2), new BlockPos(5, 2, 2),
+				new BlockPos(5, 2, 3) })
+				h.setBlock(c, Content.invCable.get());
+			h.setBlock(MACHINE, machine);
+			if (h.getLevel().getBlockEntity(h.absolutePos(MACHINE)) instanceof AbstractFurnaceBlockEntity f)
+				f.setItem(1, new ItemStack(Items.COAL, 16));
+			h.setBlock(PROVIDER, ProviderContent.PROVIDER.get().defaultBlockState().setValue(PatternProviderBlock.FACING, Direction.DOWN));
+			return new Rig(h, (PatternProviderBlockEntity) h.getBlockEntity(PROVIDER));
+		}
+
+		void processing(int index, Item in, int inAmount, Item out, int outAmount) {
+			Pattern p = provider.patterns[index];
+			p.clear();
+			p.inputs[0] = new ItemStack(in);
+			p.inputAmounts[0] = inAmount;
+			p.outputs[0] = new ItemStack(out);
+			p.outputAmounts[0] = outAmount;
+			provider.patternsChanged();
+		}
+
+		/** A crafting pattern from 9 cells, row by row (null for a gap). */
+		void crafting(int index, Item... grid) {
+			Pattern p = provider.patterns[index];
+			p.clear();
+			p.mode = Pattern.Mode.CRAFTING;
+			for (int i = 0; i < 9; i++) {
+				p.inputs[i] = grid[i] == null ? ItemStack.EMPTY : new ItemStack(grid[i]);
+				p.inputAmounts[i] = grid[i] == null ? 0 : 1;
+			}
+			provider.patternsChanged();
+		}
+
+		Container chest() {
+			return (Container) h.getBlockEntity(CHEST);
+		}
+
+		void put(Item item, int count) {
+			Container c = chest();
+			for (int i = 0; i < c.getContainerSize() && count > 0; i++) {
+				if (c.getItem(i).isEmpty()) {
+					int n = Math.min(count, item.getDefaultMaxStackSize());
+					c.setItem(i, new ItemStack(item, n));
+					count -= n;
+				}
+			}
+			c.setChanged();
+		}
+
+		int count(Item item) {
+			Container c = chest();
+			int n = 0;
+			for (int i = 0; i < c.getContainerSize(); i++)
+				if (c.getItem(i).is(item))
+					n += c.getItem(i).getCount();
+			return n;
+		}
+
+		StorageTerminalBlockEntity terminal() {
+			return (StorageTerminalBlockEntity) h.getBlockEntity(TERMINAL);
+		}
+
+		Set<UUID> terminalNetworks() {
+			return TerminalLinks.networksFor(h.getLevel(), h.absolutePos(TERMINAL));
+		}
+
+		boolean seesCraftable(Item item) {
+			return ServerHandlers.craftablesFor(terminal()).stream().anyMatch(s -> s.is(item));
+		}
+
+		OrderManager orders() {
+			return OrderManager.get(h.getLevel().getServer());
+		}
+
+		CraftOrder order(Item item, int amount) {
+			OrderManager.PlaceResult r = orders().place(UUID.randomUUID(), "tester", terminalNetworks(), new ItemStack(item), amount,
+				h.getLevel().getGameTime());
+			if (r instanceof OrderManager.PlaceResult.Placed p)
+				return p.order();
+			throw new IllegalStateException("order not placed: " + ((OrderManager.PlaceResult.Failed) r).reason().getString());
+		}
+	}
+
+	/** The terminal finds the provider over the cable and lists what its patterns make, and nothing else. */
+	@GameTest(template = T, timeoutTicks = 200)
+	public static void terminalListsPatterns(GameTestHelper h) {
+		Rig rig = Rig.build(h, Blocks.FURNACE);
+		rig.processing(0, Items.RAW_IRON, 1, Items.IRON_INGOT, 1);
+		h.succeedWhen(() -> {
+			h.assertFalse(rig.terminalNetworks().isEmpty(), "terminal does not reach the provider's storage");
+			h.assertTrue(rig.seesCraftable(Items.IRON_INGOT), "iron ingot not listed as craftable");
+			h.assertFalse(rig.seesCraftable(Items.RAW_IRON), "an ingredient must not be craftable");
+		});
+	}
+
+	/** A furnace pattern: 2 ingots ordered take exactly 2 raw iron out of storage and bring exactly 2 ingots back. */
+	@GameTest(template = T, timeoutTicks = 2400)
+	public static void providerFurnaceKeepsCounts(GameTestHelper h) {
+		Rig rig = Rig.build(h, Blocks.FURNACE);
+		rig.processing(0, Items.RAW_IRON, 1, Items.IRON_INGOT, 1);
+		rig.put(Items.RAW_IRON, 4);
+		CraftOrder[] order = new CraftOrder[1];
+		h.onEachTick(() -> {
+			if (order[0] == null && rig.seesCraftable(Items.IRON_INGOT))
+				order[0] = rig.order(Items.IRON_INGOT, 2);
+		});
+		h.succeedWhen(() -> {
+			h.assertTrue(order[0] != null, "ingot never listed as craftable");
+			h.assertTrue(order[0].state == CraftOrder.State.DONE, "order not done: " + order[0].status.getString() + " ingots="
+				+ rig.count(Items.IRON_INGOT) + " raw=" + rig.count(Items.RAW_IRON));
+			h.assertValueEqual(rig.count(Items.IRON_INGOT), 2, "ingots");
+			h.assertValueEqual(rig.count(Items.RAW_IRON), 2, "raw iron left");
+		});
+	}
+
+	/** Crafting patterns on a crafting table, chained: a chest from logs, with nothing duplicated or lost. */
+	@GameTest(template = T, timeoutTicks = 1200)
+	public static void providerCraftingTableChain(GameTestHelper h) {
+		Rig rig = Rig.build(h, Blocks.CRAFTING_TABLE);
+		Item W = Items.OAK_PLANKS;
+		rig.crafting(0, Items.OAK_LOG, null, null, null, null, null, null, null, null);
+		rig.crafting(1, W, W, W, W, null, W, W, W, W);
+		rig.put(Items.OAK_LOG, 3);
+		CraftOrder[] order = new CraftOrder[1];
+		h.onEachTick(() -> {
+			if (order[0] == null && rig.seesCraftable(Items.CHEST))
+				order[0] = rig.order(Items.CHEST, 1);
+		});
+		h.succeedWhen(() -> {
+			h.assertTrue(order[0] != null, "chest never listed as craftable");
+			h.assertTrue(order[0].state == CraftOrder.State.DONE, "order not done: " + order[0].status.getString());
+			h.assertValueEqual(rig.count(Items.CHEST), 1, "chests");
+			h.assertValueEqual(rig.count(Items.OAK_LOG), 1, "logs left");
+			h.assertValueEqual(rig.count(Items.OAK_PLANKS), 0, "planks left");
+		});
+	}
+
+	/** An order waits while ingredients are missing and carries on when they appear. */
+	@GameTest(template = T, timeoutTicks = 1200)
+	public static void orderWaitsForMissingIngredients(GameTestHelper h) {
+		Rig rig = Rig.build(h, Blocks.CRAFTING_TABLE);
+		rig.crafting(0, Items.OAK_LOG, null, null, null, null, null, null, null, null);
+		CraftOrder[] order = new CraftOrder[1];
+		long[] placedAt = new long[1];
+		boolean[] refilled = new boolean[1];
+		h.onEachTick(() -> {
+			if (order[0] == null && rig.seesCraftable(Items.OAK_PLANKS)) {
+				order[0] = rig.order(Items.OAK_PLANKS, 4);
+				placedAt[0] = h.getTick();
+			}
+			if (order[0] != null && !refilled[0] && h.getTick() - placedAt[0] > 60) {
+				h.assertValueEqual(order[0].top().batchesSent, 0, "sent without ingredients");
+				h.assertTrue(order[0].status.getString().contains("Oak Log"), "status should name the log: " + order[0].status.getString());
+				refilled[0] = true;
+				rig.put(Items.OAK_LOG, 1);
+			}
+		});
+		h.succeedWhen(() -> {
+			h.assertTrue(refilled[0], "not refilled yet");
+			h.assertTrue(order[0].state == CraftOrder.State.DONE, "order not done: " + order[0].status.getString());
+			h.assertValueEqual(rig.count(Items.OAK_PLANKS), 4, "planks");
+		});
+	}
+
+	/** Sub-components: a chest needs 8 planks, planks come from their own pattern (1 log makes 4). */
+	@GameTest(template = T, timeoutTicks = 200)
+	public static void planCraftsSubComponentsFirst(GameTestHelper h) {
+		Rig rig = Rig.build(h, Blocks.CRAFTING_TABLE);
+		Item W = Items.OAK_PLANKS;
+		rig.crafting(0, Items.OAK_LOG, null, null, null, null, null, null, null, null);
+		rig.crafting(1, W, W, W, W, null, W, W, W, W);
+		rig.put(Items.OAK_LOG, 3);
+		rig.put(Items.OAK_PLANKS, 2);
+		h.succeedWhen(() -> {
+			h.assertTrue(rig.seesCraftable(Items.CHEST), "chest not craftable");
+			Planner.Plan plan = Planner.plan(rig.terminalNetworks(), new ItemStack(Items.CHEST), 2);
+			h.assertTrue(plan.craftable(), "not craftable");
+			List<OrderStep> steps = plan.steps();
+			h.assertValueEqual(steps.size(), 2, "steps");
+			h.assertTrue(steps.get(0).output.is(Items.OAK_PLANKS), "planks must come first");
+			// 16 planks needed, 2 in stock: 14 more = 4 batches of 4 from 4 logs, but only 3 logs: 1 missing
+			h.assertValueEqual(steps.get(0).batchesTotal, 4, "plank batches");
+			h.assertValueEqual(steps.get(1).batchesTotal, 2, "chest batches");
+			h.assertValueEqual(plan.missing().getOrDefault(new ItemStack(Items.OAK_LOG), 0), 1, "missing logs");
+		});
+	}
+
+	/** Orders survive a save and load of the world data. */
+	@GameTest(template = T, timeoutTicks = 200)
+	public static void ordersSaveAndLoad(GameTestHelper h) {
+		Rig rig = Rig.build(h, Blocks.FURNACE);
+		rig.processing(0, Items.RAW_IRON, 1, Items.IRON_INGOT, 1);
+		h.succeedWhen(() -> {
+			h.assertTrue(rig.seesCraftable(Items.IRON_INGOT), "not craftable yet");
+			CraftOrder o = rig.order(Items.IRON_INGOT, 5);
+			o.top().batchesSent = 3;
+			o.top().arrived = 2;
+			CompoundTag tag = rig.orders().save(new CompoundTag(), h.getLevel().registryAccess());
+			OrderManager loaded = OrderManager.load(tag, h.getLevel().registryAccess());
+			CraftOrder back = loaded.all().stream().filter(x -> x.id == o.id).findFirst().orElseThrow();
+			h.assertValueEqual(back.amount, 5, "amount");
+			h.assertTrue(back.item.is(Items.IRON_INGOT), "item");
+			h.assertValueEqual(back.top().batchesSent, 3, "sent");
+			h.assertValueEqual(back.top().arrived, 2, "arrived");
+			h.assertValueEqual(back.top().source, o.top().source, "source");
+			rig.orders().cancel(o.id, rig.terminalNetworks(), h.getLevel().getGameTime());
+		});
+	}
+
+	/** Book + Pattern Provider makes the Pattern Handbook, and the provider stays in the grid. */
+	@GameTest(template = T)
+	public static void handbookRecipeKeepsCatalyst(GameTestHelper h) {
+		ItemStack provider = new ItemStack(ProviderContent.PROVIDER_ITEM.get());
+		var input = CraftingInput.of(2, 1, List.of(new ItemStack(Items.BOOK), provider));
+		var recipe = h.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, h.getLevel())
+			.orElseThrow(() -> new GameTestAssertException("no recipe for book + provider"));
+		ItemStack result = recipe.value().assemble(input, h.getLevel().registryAccess());
+		h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(result.getItem()).toString().equals("patchouli:guide_book"),
+			"result is " + result);
+		h.assertTrue(result.getComponentsPatch().toString().contains("tomsapplicableenergies:pattern_handbook"), "book id: " + result.getComponentsPatch());
+		var remaining = recipe.value().getRemainingItems(input);
+		h.assertTrue(remaining.get(0).isEmpty(), "book must be used up");
+		h.assertTrue(remaining.get(1).is(ProviderContent.PROVIDER_ITEM.get()), "provider must stay, got " + remaining.get(1));
+		h.succeed();
+	}
+}

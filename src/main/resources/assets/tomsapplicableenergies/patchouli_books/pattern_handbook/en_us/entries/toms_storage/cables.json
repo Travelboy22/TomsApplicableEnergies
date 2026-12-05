@@ -1,0 +1,17 @@
+{
+  "name": "Inventory Cables",
+  "icon": "toms_storage:inventory_cable",
+  "category": "tomscreativecrafting:toms_storage",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "toms_storage:inventory_cable",
+      "text": "Inventory Cable carries a storage away from its connector, like a wire. Terminals and other storage blocks placed anywhere along the cable work as if they were next to the connector."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Run cable to wherever you need access: a terminal in your base, or an Inventory Interface next to a machine.$(br2)Cable can go under the floor or through walls, so a factory can send results back into storage from far away."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Parts and Chains",
+  "icon": "minecraft:redstone",
+  "category": "tomsapplicableenergies:orders",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "When an ingredient runs short and another pattern or gauge can make it, the order makes that part first. This goes as deep as your recipes are linked, so one click can run a whole production line.$(br2)Parts already in storage are used before anything new is made."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "If two recipes make the same item, the order always uses the same one, and Pattern Providers come before gauges. Give each item one recipe if you want to choose which machine does the work."
+    }
+  ],
+  "advancement": "tomsapplicableenergies:order_done"
+}

@@ -1,0 +1,21 @@
+{
+  "type": "tomsapplicableenergies:crafting_shapeless_keep_catalyst",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "tag": "tomsapplicableenergies:guide_catalysts"
+    }
+  ],
+  "catalyst": {
+    "tag": "tomsapplicableenergies:guide_catalysts"
+  },
+  "result": {
+    "id": "patchouli:guide_book",
+    "components": {
+      "patchouli:book": "tomsapplicableenergies:pattern_handbook"
+    }
+  }
+}

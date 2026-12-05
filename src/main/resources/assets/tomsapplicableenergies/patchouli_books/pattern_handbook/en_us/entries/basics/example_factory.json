@@ -1,0 +1,24 @@
+{
+  "name": "An Example Factory",
+  "icon": "minecraft:crafting_table",
+  "category": "tomscreativecrafting:basics",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "One Inventory Cable from your connector, with a Pattern Provider at each station:$(li)on top of a $(4)furnace$(), facing down: ingots, stone, glass,$(li)on top of a $(4)crafting table$(): planks, sticks, chests,$(li)beside $(4)9 mechanical crafters$(): buckets, nuggets,$(li)beside a $(4)basin$() with a mixer: andesite alloy."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Furnace:$() processing patterns, Pull on. The provider puts the ingredient in the top slot and takes the result out of the output slot.$(br2)$(4)Crafting table:$() crafting patterns. The provider crafts them on the spot, no machine needed."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Crafters:$() a 3x3 grid joined with a wrench. Put the provider in line with the grid's corner crafter and point that crafter into the provider. The provider fills the grid and catches the result.$(br2)$(4)Mixer:$() a processing pattern into the basin, Pull on to take the alloy out."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Chains run by themselves. With Create installed, ordering andesite alloy with only raw iron in storage runs the furnace (ingot), then the crafters (9 nuggets), then the mixer (alloy), each step waiting for the one before."
+    }
+  ]
+}

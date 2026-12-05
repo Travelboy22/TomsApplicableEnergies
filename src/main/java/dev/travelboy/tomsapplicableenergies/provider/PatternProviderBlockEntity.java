@@ -1,0 +1,567 @@
+package dev.travelboy.tomsapplicableenergies.provider;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
+
+import com.tom.storagemod.block.entity.IInventoryConnector;
+import com.tom.storagemod.inventory.IInventoryAccess;
+
+import dev.travelboy.tomsapplicableenergies.api.FireResult;
+import dev.travelboy.tomsapplicableenergies.order.OrderManager;
+import dev.travelboy.tomsapplicableenergies.api.RecipeSource;
+import dev.travelboy.tomsapplicableenergies.api.StepKey;
+import dev.travelboy.tomsapplicableenergies.toms.StorageNetworks;
+import dev.travelboy.tomsapplicableenergies.toms.TerminalLinks;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+
+/**
+ * Holds up to 9 patterns. When an order runs one of them, the provider takes the ingredients straight out of the
+ * Tom's storage it is cabled to and puts them into the machine it faces, the same way a Create packager unpacks a
+ * package (so furnaces, basins and mechanical crafters all work). A crafting table in front crafts on the spot.
+ * Results come back either by pulling them out of the machine or by being pushed into the provider.
+ */
+public class PatternProviderBlockEntity extends BlockEntity implements MenuProvider {
+	public static final int PATTERNS = 9;
+	private static final String DATA_KEY = "TccPatterns";
+
+	public final Pattern[] patterns = new Pattern[PATTERNS];
+	public boolean pullResults = true;
+	public boolean blocking = false;
+
+	@Nullable
+	private IInventoryConnector connector;
+	@Nullable
+	private UUID storageId;
+	private int ticks;
+	/** Items crafted on the spot during a push: reported to orders on the next tick, after the batch is counted. */
+	private final List<ItemStack> pendingArrivals = new ArrayList<>();
+	public final IItemHandler inserter = new Inserter();
+
+	public PatternProviderBlockEntity(BlockPos pos, BlockState state) {
+		super(ProviderContent.PROVIDER_BE.get(), pos, state);
+		for (int i = 0; i < PATTERNS; i++)
+			patterns[i] = new Pattern();
+	}
+
+	// ---------------------------------------------------------------------------------------------- ticking
+
+	public void serverTick() {
+		ProviderRegistry.add(this);
+		if (!pendingArrivals.isEmpty()) {
+			List<ItemStack> done = new ArrayList<>(pendingArrivals);
+			pendingArrivals.clear();
+			for (ItemStack s : done)
+				arrived(s, s.getCount());
+		}
+		if (ticks++ % 20 == 0 || connector == null)
+			refreshConnector();
+		if (pullResults && ticks % 10 == 0)
+			pullResults();
+	}
+
+	private void refreshConnector() {
+		connector = null;
+		storageId = null;
+		for (IInventoryConnector c : TerminalLinks.connectorsFor(level, worldPosition)) {
+			connector = c;
+			storageId = StorageNetworks.idOf(c);
+			break;
+		}
+	}
+
+	@Nullable
+	public UUID storageId() {
+		if (storageId == null && level != null && !level.isClientSide)
+			refreshConnector();
+		return storageId;
+	}
+
+	@Nullable
+	private IInventoryAccess access() {
+		IInventoryConnector c = connector;
+		if (c == null || ((BlockEntity) c).isRemoved() || !c.hasConnectedInventories())
+			return null;
+		return c.getMergedHandler();
+	}
+
+	public Direction facing() {
+		return getBlockState().getValue(PatternProviderBlock.FACING);
+	}
+
+	public BlockPos targetPos() {
+		return worldPosition.relative(facing());
+	}
+
+	@Nullable
+	private IItemHandler targetItems() {
+		return level.getCapability(Capabilities.ItemHandler.BLOCK, targetPos(), null);
+	}
+
+	// ---------------------------------------------------------------------------------------------- order source
+
+	@Nullable
+	public RecipeSource source(int index) {
+		if (index < 0 || index >= PATTERNS || !patterns[index].isComplete() || storageId() == null)
+			return null;
+		return new PatternSource(index);
+	}
+
+	public List<RecipeSource> sources() {
+		List<RecipeSource> out = new ArrayList<>();
+		for (int i = 0; i < PATTERNS; i++) {
+			RecipeSource s = source(i);
+			if (s != null)
+				out.add(s);
+		}
+		return out;
+	}
+
+	private final class PatternSource implements RecipeSource {
+		private final int index;
+
+		PatternSource(int index) {
+			this.index = index;
+		}
+
+		private Pattern pattern() {
+			return patterns[index];
+		}
+
+		@Override
+		public StepKey key() {
+			return new PatternKey(level.dimension(), worldPosition, index);
+		}
+
+		@Override
+		public UUID network() {
+			UUID id = storageId();
+			return id == null ? new UUID(0, 0) : id;
+		}
+
+		@Override
+		public ItemStack output() {
+			return pattern().mainOutput().copyWithCount(1);
+		}
+
+		@Override
+		public int perBatch() {
+			return Math.max(1, pattern().mainOutput().getCount());
+		}
+
+		@Override
+		public List<Ingredient> ingredients() {
+			List<Ingredient> out = new ArrayList<>();
+			for (ItemStack in : pattern().mergedInputs())
+				out.add(new Ingredient(network(), in.copyWithCount(1), in.getCount(), null));
+			return out;
+		}
+
+		@Override
+		public boolean valid() {
+			return !isRemoved() && pattern().isComplete();
+		}
+
+		@Override
+		public FireResult fire(int batches) {
+			return push(pattern(), batches);
+		}
+	}
+
+	// ---------------------------------------------------------------------------------------------- pushing
+
+	FireResult push(Pattern p, int batches) {
+		IInventoryAccess storage = access();
+		if (storage == null)
+			return new FireResult.Broken("storage");
+		BlockPos tpos = targetPos();
+		BlockState target = level.getBlockState(tpos);
+		boolean table = p.mode == Pattern.Mode.CRAFTING && target.is(Blocks.CRAFTING_TABLE);
+		if (target.isAir())
+			return new FireResult.Broken("target");
+
+		int sent = 0;
+		for (int b = 0; b < batches; b++) {
+			List<ItemStack> need = p.mergedInputs();
+			List<ItemStack> missing = new ArrayList<>();
+			for (ItemStack s : need) {
+				int have = StorageNetworks.count(storage, s);
+				if (have < s.getCount())
+					missing.add(s.copyWithCount(s.getCount() - have));
+			}
+			if (!missing.isEmpty())
+				return sent > 0 ? new FireResult.Sent(sent) : new FireResult.Missing(missing);
+			if (!table && blocking && targetHoldsInputs())
+				return sent > 0 ? new FireResult.Sent(sent) : new FireResult.Busy();
+
+			if (table) {
+				if (!craftOnTable(p, storage, need))
+					return sent > 0 ? new FireResult.Sent(sent) : new FireResult.Broken("recipe");
+				sent++;
+				continue;
+			}
+
+			List<ItemStack> grid = null;
+			if (p.mode == Pattern.Mode.CRAFTING) {
+				grid = new ArrayList<>();
+				for (ItemStack cell : p.inputs)
+					grid.add(cell.isEmpty() ? ItemStack.EMPTY : cell.copyWithCount(1));
+			}
+			Direction side = facing().getOpposite();
+			if (!fill(tpos, target, side, copies(need), grid, true))
+				return sent > 0 ? new FireResult.Sent(sent) : new FireResult.Busy();
+
+			List<ItemStack> taken = take(storage, need);
+			if (taken == null) // storage changed between counting and taking: try again next time
+				return sent > 0 ? new FireResult.Sent(sent) : new FireResult.Busy();
+			// filling only reports success when everything went in (Create's handlers may not shrink the list), so
+			// after a success nothing is handed back; after a failure everything taken goes back to storage
+			if (!fill(tpos, target, side, copies(taken), grid, false)) {
+				for (ItemStack t : taken)
+					giveBack(storage, t);
+				return sent > 0 ? new FireResult.Sent(sent) : new FireResult.Busy();
+			}
+			sent++;
+		}
+		setChanged();
+		return new FireResult.Sent(sent);
+	}
+
+	/**
+	 * Puts the items into the machine. With Create installed this goes through Create's unpacking handlers, which
+	 * also fill basins and 3x3 mechanical crafters; without it the items go into the machine's inventory as they are.
+	 */
+	private boolean fill(BlockPos tpos, BlockState target, Direction side, List<ItemStack> items, @Nullable List<ItemStack> grid,
+		boolean simulate) {
+		if (CREATE)
+			return dev.travelboy.tomsapplicableenergies.compat.CreateUnpacking.unpack(level, tpos, target, side, items, grid, simulate);
+		IItemHandler h = level.getCapability(Capabilities.ItemHandler.BLOCK, tpos, side);
+		if (h == null)
+			return false;
+		if (simulate) {
+			for (ItemStack s : items)
+				if (!net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(h, s.copy(), true).isEmpty())
+					return false;
+			return true;
+		}
+		for (ItemStack s : items)
+			net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(h, s.copy(), false);
+		return true;
+	}
+
+	private static final boolean CREATE = net.neoforged.fml.ModList.get().isLoaded("create");
+
+	private boolean craftOnTable(Pattern p, IInventoryAccess storage, List<ItemStack> need) {
+		CraftingInput input = p.craftingInput();
+		RecipeHolder<CraftingRecipe> recipe = p.findCraftingRecipe(level).orElse(null);
+		if (recipe == null)
+			return false;
+		ItemStack result = recipe.value().assemble(input, level.registryAccess());
+		if (result.isEmpty())
+			return false;
+		NonNullList<ItemStack> remaining = recipe.value().getRemainingItems(input);
+		List<ItemStack> taken = take(storage, need);
+		if (taken == null)
+			return false;
+		ItemStack copy = result.copy();
+		ItemStack rest = insert(storage, result.copy(), false);
+		int moved = copy.getCount() - rest.getCount();
+		if (moved > 0)
+			pendingArrivals.add(copy.copyWithCount(moved));
+		for (ItemStack r : remaining)
+			if (!r.isEmpty())
+				giveBack(storage, r.copy());
+		return true;
+	}
+
+	/** Takes exactly these stacks out of storage, or nothing (returning what was taken) if one runs short. */
+	@Nullable
+	private static List<ItemStack> take(IInventoryAccess storage, List<ItemStack> need) {
+		List<ItemStack> taken = new ArrayList<>();
+		for (ItemStack s : need) {
+			ItemStack got = extract(storage, s, s.getCount());
+			if (got.getCount() < s.getCount()) {
+				giveBack(storage, got);
+				for (ItemStack t : taken)
+					giveBack(storage, t);
+				return null;
+			}
+			taken.add(got);
+		}
+		return taken;
+	}
+
+	/**
+	 * Takes up to {@code amount} of this item out of the storage through its live item handler (the same view the
+	 * count uses), so a count and the take that follows always agree.
+	 */
+	private static ItemStack extract(IInventoryAccess storage, ItemStack item, int amount) {
+		IItemHandler h = storage.getPlatformHandler();
+		ItemStack out = ItemStack.EMPTY;
+		for (int i = 0; i < h.getSlots() && amount > 0; i++) {
+			ItemStack in = h.getStackInSlot(i);
+			if (!ItemStack.isSameItemSameComponents(in, item))
+				continue;
+			ItemStack got = h.extractItem(i, Math.min(amount, in.getCount()), false);
+			if (got.isEmpty())
+				continue;
+			amount -= got.getCount();
+			if (out.isEmpty())
+				out = got.copy();
+			else
+				out.grow(got.getCount());
+		}
+		return out;
+	}
+
+	/** Puts a stack into the storage through its live item handler; returns what did not fit. */
+	private static ItemStack insert(IInventoryAccess storage, ItemStack stack, boolean simulate) {
+		return net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(storage.getPlatformHandler(), stack, simulate);
+	}
+
+	private static void giveBack(IInventoryAccess storage, ItemStack stack) {
+		while (!stack.isEmpty()) {
+			ItemStack part = stack.split(Math.min(stack.getCount(), stack.getMaxStackSize()));
+			ItemStack rest = insert(storage, part, false);
+			if (!rest.isEmpty())
+				break; // storage full: the rest is lost rather than duplicated
+		}
+	}
+
+	private static List<ItemStack> copies(List<ItemStack> stacks) {
+		List<ItemStack> out = new ArrayList<>();
+		for (ItemStack s : stacks) {
+			// split into normal stacks: handlers insert stack by stack
+			int left = s.getCount();
+			while (left > 0) {
+				int n = Math.min(left, s.getMaxStackSize());
+				out.add(s.copyWithCount(n));
+				left -= n;
+			}
+		}
+		return out;
+	}
+
+	private boolean targetHoldsInputs() {
+		IItemHandler h = targetItems();
+		if (h == null)
+			return false;
+		for (int i = 0; i < h.getSlots(); i++) {
+			ItemStack s = h.getStackInSlot(i);
+			if (s.isEmpty())
+				continue;
+			for (Pattern p : patterns)
+				if (p.uses(s) && !p.makes(s))
+					return true;
+		}
+		return false;
+	}
+
+	// ---------------------------------------------------------------------------------------------- results
+
+	/**
+	 * Takes finished items out of the machine through its bottom face, like a hopper under it would: a furnace only
+	 * gives its output slot there, so an item that is both a result and an ingredient (stone) is not pulled back out
+	 * of the input slot.
+	 */
+	private void pullResults() {
+		IInventoryAccess storage = access();
+		IItemHandler h = level.getCapability(Capabilities.ItemHandler.BLOCK, targetPos(), Direction.DOWN);
+		if (h == null)
+			h = targetItems();
+		if (storage == null || h == null)
+			return;
+		for (int i = 0; i < h.getSlots(); i++) {
+			ItemStack s = h.getStackInSlot(i);
+			if (s.isEmpty() || !isOutput(s))
+				continue;
+			ItemStack can = h.extractItem(i, s.getCount(), true);
+			if (can.isEmpty())
+				continue;
+			ItemStack rest = insert(storage, can.copy(), false);
+			int moved = can.getCount() - rest.getCount();
+			if (moved > 0) {
+				h.extractItem(i, moved, false);
+				arrived(can, moved);
+			}
+		}
+	}
+
+	private boolean isOutput(ItemStack s) {
+		for (Pattern p : patterns)
+			if (p.isComplete() && p.makes(s))
+				return true;
+		return false;
+	}
+
+	private void arrived(ItemStack stack, int amount) {
+		UUID id = storageId();
+		if (id != null)
+			OrderManager.onArrival(id, stack, amount);
+	}
+
+	/** Anything inserted into the provider (by a hopper, chute or crafter) goes into storage. */
+	private final class Inserter implements IItemHandler {
+		@Override public int getSlots() { return 1; }
+		@Override public ItemStack getStackInSlot(int slot) { return ItemStack.EMPTY; }
+		@Override public int getSlotLimit(int slot) { return 64; }
+		@Override public boolean isItemValid(int slot, ItemStack stack) { return true; }
+		@Override public ItemStack extractItem(int slot, int amount, boolean simulate) { return ItemStack.EMPTY; }
+
+		@Override
+		public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+			if (level == null || level.isClientSide || stack.isEmpty())
+				return stack;
+			IInventoryAccess storage = access();
+			if (storage == null)
+				return stack;
+			if (simulate)
+				return insert(storage, stack.copy(), true);
+			ItemStack copy = stack.copy();
+			ItemStack rest = insert(storage, stack.copy(), false);
+			int moved = copy.getCount() - rest.getCount();
+			if (moved > 0)
+				arrived(copy, moved);
+			return rest;
+		}
+	}
+
+	// ---------------------------------------------------------------------------------------------- editing
+
+	/** Called after a pattern changed on the server. */
+	public void patternsChanged() {
+		for (Pattern p : patterns)
+			p.updateCraftingOutput(level);
+		setChanged();
+		if (level != null)
+			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+	}
+
+	// ---------------------------------------------------------------------------------------------- menu
+
+	@Override
+	public Component getDisplayName() {
+		return Component.translatable("block.tomsapplicableenergies.pattern_provider");
+	}
+
+	@Override
+	public AbstractContainerMenu createMenu(int id, Inventory inv, Player player) {
+		return new PatternProviderMenu(id, inv, worldPosition);
+	}
+
+	// ---------------------------------------------------------------------------------------------- saving
+
+	public CompoundTag writePatterns(HolderLookup.Provider reg) {
+		CompoundTag t = new CompoundTag();
+		ListTag list = new ListTag();
+		for (int i = 0; i < PATTERNS; i++) {
+			if (patterns[i].isEmpty())
+				continue;
+			CompoundTag e = patterns[i].save(reg);
+			e.putInt("Index", i);
+			list.add(e);
+		}
+		t.put("Patterns", list);
+		t.putBoolean("Pull", pullResults);
+		t.putBoolean("Blocking", blocking);
+		return t;
+	}
+
+	public void readPatterns(CompoundTag t, HolderLookup.Provider reg) {
+		for (Pattern p : patterns)
+			p.clear();
+		for (Tag tag : t.getList("Patterns", Tag.TAG_COMPOUND)) {
+			CompoundTag e = (CompoundTag) tag;
+			int i = e.getInt("Index");
+			if (i >= 0 && i < PATTERNS)
+				patterns[i].load(e, reg);
+		}
+		pullResults = !t.contains("Pull") || t.getBoolean("Pull");
+		blocking = t.getBoolean("Blocking");
+	}
+
+	@Override
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider reg) {
+		super.saveAdditional(tag, reg);
+		tag.put(DATA_KEY, writePatterns(reg));
+	}
+
+	@Override
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider reg) {
+		super.loadAdditional(tag, reg);
+		readPatterns(tag.getCompound(DATA_KEY), reg);
+	}
+
+	@Override
+	public CompoundTag getUpdateTag(HolderLookup.Provider reg) {
+		return saveWithoutMetadata(reg);
+	}
+
+	@Override
+	public Packet<ClientGamePacketListener> getUpdatePacket() {
+		return ClientboundBlockEntityDataPacket.create(this);
+	}
+
+	/** Keeps the patterns on the item when the block is broken (see the loot table). */
+	@Override
+	protected void collectImplicitComponents(DataComponentMap.Builder components) {
+		super.collectImplicitComponents(components);
+		if (level != null) {
+			CompoundTag data = new CompoundTag();
+			data.put(DATA_KEY, writePatterns(level.registryAccess()));
+			components.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
+		}
+	}
+
+	@Override
+	protected void applyImplicitComponents(BlockEntity.DataComponentInput input) {
+		super.applyImplicitComponents(input);
+		CustomData data = input.get(DataComponents.CUSTOM_DATA);
+		if (data != null && level != null) {
+			CompoundTag t = data.copyTag();
+			if (t.contains(DATA_KEY))
+				readPatterns(t.getCompound(DATA_KEY), level.registryAccess());
+		}
+	}
+
+	@Override
+	public void removeComponentsFromTag(CompoundTag tag) {
+		super.removeComponentsFromTag(tag);
+		tag.remove(DATA_KEY);
+	}
+
+	@Override
+	public void setRemoved() {
+		super.setRemoved();
+		ProviderRegistry.remove(this);
+	}
+}

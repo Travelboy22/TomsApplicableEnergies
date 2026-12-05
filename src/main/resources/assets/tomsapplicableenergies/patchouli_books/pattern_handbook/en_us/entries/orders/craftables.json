@@ -1,0 +1,17 @@
+{
+  "name": "Craftable Items",
+  "icon": "toms_storage:storage_terminal",
+  "category": "tomsapplicableenergies:orders",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Once a terminal reaches a Pattern Provider or a factory gauge, the items they can make appear in the terminal grid next to your stored items.$(br2)An item you have none of is dimmed and marked $(4)Craft$(). An item you already have shows a small $(4)+$() in its corner."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Click a dimmed item to order it. To order more of something already in stock, middle-click it.$(br2)The search box works on craftable items too, by name or by $(4)@mod$()."
+    }
+  ],
+  "advancement": "tomsapplicableenergies:terminal_linked"
+}

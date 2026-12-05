@@ -1,0 +1,21 @@
+{
+  "name": "Pattern Handbook",
+  "subtitle": "Patterns from storage to machine",
+  "landing_text": "Write recipes into Pattern Providers and order anything they can make, right from a Tom's storage terminal.$(br2)New to Tom's Simple Storage? The first chapters explain every block from the start.",
+  "use_resource_pack": true,
+  "dont_generate_book": true,
+  "show_progress": true,
+  "model": "tomsapplicableenergies:pattern_handbook",
+  "book_texture": "patchouli:textures/gui/book_brown.png",
+  "version": 1,
+  "custom_book_item": "patchouli:guide_book[patchouli:book=\"tomsapplicableenergies:pattern_handbook\"]",
+  "nameplate_color": "F2C75C",
+  "header_color": "4A3418",
+  "link_color": "8C5A1E",
+  "link_hover_color": "C4923A",
+  "progress_bar_color": "C4923A",
+  "progress_bar_background": "5A4E44",
+  "macros": {
+    "$(item)": "$(#8c5a1e)"
+  }
+}

@@ -1,0 +1,98 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+version = "${mod_version}+${minecraft_version}"
+group = 'dev.travelboy.tomsapplicableenergies'
+base.archivesName = mod_id
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+sourceSets {
+    // Dev-only GameTests (runGameTestServer); never part of the mod jar.
+    gametest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+repositories {
+    // Create, Ponder and Flywheel
+    exclusiveContent {
+        forRepository { maven { name = 'Create'; url = 'https://maven.createmod.net' } }
+        filter {
+            includeGroup 'com.simibubi.create'
+            includeGroup 'net.createmod.ponder'
+            includeGroup 'dev.engine-room.flywheel'
+            includeGroup 'dev.engine-room.vanillin'
+        }
+    }
+    // Registrate (bundled inside Create's jar at runtime)
+    exclusiveContent {
+        forRepository { maven { name = 'Registrate'; url = 'https://mvn.devos.one/snapshots' } }
+        filter { includeGroup 'com.tterrag.registrate' }
+    }
+    // Tom's Simple Storage
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+// Dev-only runtime mods (Create for the showcase and tests, Patchouli for the book): never a dependency of the jar
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    implementation "maven.modrinth:toms-storage:${toms_storage_version}"
+    // Create is optional: with it the provider fills basins and mechanical crafters through Create's handlers.
+    // Compiled against, and on the dev runtime for the showcase and tests, but never required.
+    compileOnly("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
+    compileOnly "dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}"
+    compileOnly "com.tterrag.registrate:Registrate:${registrate_version}"
+    // the dev-only showcase builds Create machines, which needs Ponder's classes to compile
+    gametestCompileOnly "net.createmod.ponder:ponder-neoforge:${ponder_version}"
+    // -PnoCreate=true runs the game and tests without Create, to check the mod works alone
+    if (!(project.hasProperty('noCreate') && project.noCreate == 'true')) {
+        localRuntime("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
+        localRuntime "net.createmod.ponder:ponder-neoforge:${ponder_version}"
+        localRuntime "dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}"
+        localRuntime "com.tterrag.registrate:Registrate:${registrate_version}"
+    }
+    // Patchouli: needed at runtime for the guide book (a data-only book; no code uses its API)
+    localRuntime "maven.modrinth:patchouli:${patchouli_version}"
+}
+
+neoForge {
+    version = project.neo_version
+    addModdingDependenciesTo sourceSets.gametest
+
+    runs {
+        client { client() }
+        server { server(); programArgument '--nogui'; gameDirectory = project.file('run-server') }
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gametest
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'tomsapplicableenergies'
+        }
+        configureEach { logLevel = org.slf4j.event.Level.INFO }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
+        }
+    }
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    def props = [mod_version: mod_version]
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') { expand props }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

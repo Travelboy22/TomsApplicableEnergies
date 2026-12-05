@@ -1,0 +1,16 @@
+{
+  "name": "Chains Across Machines",
+  "icon": "minecraft:iron_ingot",
+  "category": "tomscreativecrafting:provider",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Patterns can use what other patterns make. When you order something and an ingredient is missing, the provider whose pattern makes it runs first, then the next step uses the result.$(br2)This works across providers and machines, as deep as your patterns go."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Example:$() Andesite Alloy from raw iron.$(li)Furnace provider: raw iron to iron ingot.$(li)Crafter provider: iron ingot to 9 iron nuggets.$(li)Basin provider: andesite and an iron nugget to andesite alloy.$(br2)Order one alloy and all three run in turn."
+    }
+  ]
+}

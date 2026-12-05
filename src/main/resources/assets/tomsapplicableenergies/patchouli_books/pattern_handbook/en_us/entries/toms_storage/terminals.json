@@ -1,0 +1,22 @@
+{
+  "name": "Terminals",
+  "icon": "toms_storage:storage_terminal",
+  "category": "tomscreativecrafting:toms_storage",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "toms_storage:storage_terminal",
+      "text": "A Storage Terminal on the connector or on a cable shows every item in the storage. Click an item to take it, put items in to store them. The search box finds items by name."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "toms_storage:crafting_terminal",
+      "text": "The Crafting Terminal does the same and adds a crafting grid that takes ingredients straight from the storage."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "With this mod, both terminals also list what your Pattern Providers and factory gauges can make. Click an item marked Craft to order it, or middle-click any craftable item to order more."
+    }
+  ]
+}

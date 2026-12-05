@@ -1,0 +1,30 @@
+{
+  "name": "Which Machines",
+  "icon": "minecraft:furnace",
+  "category": "tomscreativecrafting:provider",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "minecraft:furnace",
+      "text": "Put the provider on top of the furnace, facing down, so the ingredient goes into the top slot. Keep fuel in the furnace. Turn on Pull to take the results out of the output slot."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "minecraft:crafting_table",
+      "text": "With Crafting patterns, a provider facing a crafting table crafts on the spot: no machine, no waiting."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:mechanical_crafter",
+      "text": "With Create installed: facing a 3x3 grid of Mechanical Crafters (joined with a wrench), each ingredient goes into its own crafter. Point the last crafter into the provider to catch the result.",
+      "flag": "mod:create"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:basin",
+      "text": "With Create installed: facing a basin, the ingredients go in for the mixer or press above. Turn on Pull to take the results out of the basin.$(br2)Any machine a Create packager can fill works the same way.",
+      "flag": "mod:create"
+    }
+  ]
+}

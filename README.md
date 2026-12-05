@@ -1,0 +1,54 @@
+# Tom's Applicable Energies (NeoForge 1.21.1)
+
+A **Pattern Provider** for [Tom's Simple Storage](https://modrinth.com/mod/toms-storage). Write recipes into it, face it at a machine, and order crafted items straight from your storage terminal. No Applied Energistics needed.
+
+This is the **Minecraft 1.21.1 / NeoForge** version, on the `1.21.1` branch.
+
+## How to set it up
+
+1. Put a **Pattern Provider** on your Tom's Inventory Cable (or next to the Inventory Connector) and face it at a machine: on top of a furnace, or on a crafting table. Click the machine with it to place it facing that machine.
+2. Right-click it and write patterns: *Processing* (ingredients in, results out) or *Crafting* (a crafting table recipe).
+3. Turn on **Pull** to take results back out of the machine, or send the machine's output into the provider.
+
+Everything your providers can make shows up in Tom's Storage and Crafting Terminals.
+
+## Features
+
+- **Pattern Provider:** a Tom's storage block that holds 9 patterns and fills the machine it faces straight from storage. Facing a crafting table it crafts on the spot. *Pull* takes results back out; *Block* waits until the machine has used up the last batch. Patterns stay on the item when it is broken.
+- **Ordering from the terminal:** craftable items are listed next to your stored items. Items you have none of are dimmed and marked *Craft*; click one to order it, or middle-click any craftable item to order more. The order screen shows what will be crafted, what is taken from storage and what is missing.
+- **Chains:** if an ingredient is short and another pattern makes it, that pattern runs first, across machines.
+- **Orders list:** the button left of the terminal shows every order with progress, its status and a cancel button.
+- **Guide book:** the *Pattern Handbook* (Patchouli) explains the provider and Tom's Simple Storage from the start. Craft it from a book and a Pattern Provider, a Tom's terminal or an Inventory Interface; that item stays in the crafting grid.
+
+Server config `tomsapplicableenergies-server.toml`: request interval, batches per request, batches in flight, crafting depth, largest order and orders per network.
+
+## With other mods
+
+- **Create** (optional): providers fill machines the way a Create packager unpacks, so they also fill basins and 3x3 grids of mechanical crafters, and any machine Create add-ons register.
+- **Tom's Creative Crafting** (optional): with both installed, Create factory gauges appear in the same terminal list and order screen, and patterns and gauges can use each other's results.
+
+Other mods can add their own recipes through `dev.travelboy.tomsapplicableenergies.api.TaeApi` and a `SourceProvider`.
+
+## Requirements
+
+- Minecraft 1.21.1 with NeoForge 21.1
+- Tom's Simple Storage 2.4 or later
+- [Patchouli](https://modrinth.com/mod/patchouli), for the guide book
+
+## Building
+
+You need Java 21 or newer. Gradle downloads a matching JDK automatically if none is installed.
+
+```sh
+./gradlew build
+```
+
+The mod jar is written to `build/libs/`. `./gradlew runClient` starts a development client with the mod (and Create, for testing).
+
+`./gradlew runGameTestServer` runs the automated tests; add `-PnoCreate=true` to run them without Create.
+
+In a development world, `/taeshowcase` builds a labelled demo at the world origin: Pattern Providers on one cable feeding a furnace, a crafting table, 3x3 mechanical crafters and a mixer.
+
+## License
+
+[MIT](LICENSE) © 2026 Travelboy22

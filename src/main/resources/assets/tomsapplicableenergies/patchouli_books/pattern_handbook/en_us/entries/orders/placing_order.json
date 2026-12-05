@@ -1,0 +1,17 @@
+{
+  "name": "Placing an Order",
+  "icon": "minecraft:writable_book",
+  "category": "tomsapplicableenergies:orders",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The order screen asks how many you want. Below that it shows the plan:$(li)$(4)Will craft$(): every item the patterns and gauges will make, parts first,$(li)$(4)Taken from storage$(): ingredients already in stock,$(li)$(4)Missing$(): what nobody has and no recipe can make."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "You may order even when something is missing. The order simply waits until the items turn up in storage.$(br2)Ordering 16 means 16 new items. If a recipe makes 4 at a time and you ask for 6, two batches run and the extra 2 stay in storage."
+    }
+  ],
+  "advancement": "tomsapplicableenergies:terminal_linked"
+}

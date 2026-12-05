@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PCP",
+    "IAI",
+    "PCP"
+  ],
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "C": {
+      "item": "toms_storage:inventory_cable"
+    },
+    "I": {
+      "item": "toms_storage:inventory_interface"
+    },
+    "A": {
+      "item": "minecraft:crafting_table"
+    }
+  },
+  "result": {
+    "id": "tomsapplicableenergies:pattern_provider",
+    "count": 1
+  }
+}

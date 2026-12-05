@@ -1,0 +1,20 @@
+{
+  "name": "The Whole Loop",
+  "icon": "tomsapplicableenergies:pattern_provider",
+  "category": "tomscreativecrafting:basics",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Every order goes around the same loop:$(li)$(4)1.$() You order an item at the terminal.$(li)$(4)2.$() The Pattern Provider with a pattern for it takes the ingredients out of storage.$(li)$(4)3.$() It puts them into the machine it faces."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(4)4.$() The machine makes the item.$(li)$(4)5.$() The provider pulls the result back out, or the machine pushes it into the provider.$(li)$(4)6.$() The result lands in storage and the terminal shows it.$(br2)If an ingredient is missing and another pattern makes it, that runs first."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "If a step is missing, the loop stops there. The $(l:basics/reading_the_factory)Reading the Factory$(/l) entry shows how to find where."
+    }
+  ]
+}

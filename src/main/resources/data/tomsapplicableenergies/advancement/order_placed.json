@@ -1,0 +1,16 @@
+{
+  "parent": "tomsapplicableenergies:terminal_linked",
+  "display": {
+    "icon": { "id": "minecraft:writable_book" },
+    "title": { "translate": "advancements.tomsapplicableenergies.order_placed.title" },
+    "description": { "translate": "advancements.tomsapplicableenergies.order_placed.description" },
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "event": {
+      "trigger": "tomsapplicableenergies:logistics",
+      "conditions": { "event": "order_placed" }
+    }
+  }
+}

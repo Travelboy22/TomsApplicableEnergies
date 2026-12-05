@@ -1,0 +1,17 @@
+{
+  "name": "The Orders List",
+  "icon": "minecraft:writable_book",
+  "category": "tomsapplicableenergies:orders",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The button to the left of the terminal opens the orders. Everyone using that storage sees the same list, with who placed each order."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The status line tells you what an order is doing:$(li)sending batches or waiting for delivery,$(li)missing an item, or waiting for a part that is being made,$(li)a packager or machine is busy, or a gauge or provider is not loaded.$(br2)Cancelling stops new batches. Ingredients already sent out are not returned."
+    }
+  ],
+  "advancement": "tomsapplicableenergies:order_placed"
+}

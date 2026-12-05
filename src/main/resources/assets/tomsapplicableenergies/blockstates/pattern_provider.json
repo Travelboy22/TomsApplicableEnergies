@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "tomsapplicableenergies:block/pattern_provider"
+    },
+    "facing=south": {
+      "model": "tomsapplicableenergies:block/pattern_provider",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "tomsapplicableenergies:block/pattern_provider",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "tomsapplicableenergies:block/pattern_provider",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "tomsapplicableenergies:block/pattern_provider",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "tomsapplicableenergies:block/pattern_provider",
+      "x": 90
+    }
+  }
+}
