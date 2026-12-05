@@ -62,7 +62,7 @@ public abstract class AbstractStorageTerminalScreenMixin implements TerminalScre
 	@Inject(method = "updateSearch", at = @At(value = "INVOKE", target = "Ljava/util/Collections;sort(Ljava/util/List;Ljava/util/Comparator;)V"))
 	private void tae$addCraftables(CallbackInfo ci) {
 		List<ItemStack> craftables = ClientState.craftables();
-		if (craftables.isEmpty())
+		if (craftables.isEmpty() || !dev.travelboy.tomsapplicableenergies.ClientConfig.SHOW_CRAFTABLES.get())
 			return;
 		List<TerminalItemStack> sorted = tae$menu().itemListClientSorted;
 		var present = ItemKey.<Boolean>newMap();

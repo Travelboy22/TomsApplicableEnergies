@@ -69,7 +69,7 @@ public record ProviderEdit(BlockPos pos, int op, int pattern, int slot, ItemStac
 					case SET_MODE -> {
 						Pattern.Mode[] modes = Pattern.Mode.values();
 						Pattern.Mode mode = e.amount >= 0 && e.amount < modes.length ? modes[e.amount] : Pattern.Mode.PROCESSING;
-						if (mode == Pattern.Mode.MECHANICAL && !PatternProviderBlockEntity.CREATE)
+						if (mode == Pattern.Mode.MECHANICAL && !dev.travelboy.tomsapplicableenergies.Config.mechanicalPatterns())
 							mode = Pattern.Mode.PROCESSING;
 						p.switchMode(mode);
 					}

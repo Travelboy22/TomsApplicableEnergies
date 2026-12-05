@@ -60,6 +60,9 @@ public class OrderManager extends SavedData {
 		long running = orders.stream().filter(o -> o.state == CraftOrder.State.RUNNING && o.top().network.equals(net)).count();
 		if (running >= Config.MAX_ORDERS_PER_NETWORK.get())
 			return new PlaceResult.Failed(Component.translatable("tomsapplicableenergies.order.too_many"));
+		Component refused = dev.travelboy.tomsapplicableenergies.compat.kubejs.KubeCompat.orderPlaced(owner, ownerName, item, amount);
+		if (refused != null)
+			return new PlaceResult.Failed(refused);
 		CraftOrder order = new CraftOrder(nextId++, owner, ownerName, item, amount, Set.copyOf(networks), plan.steps());
 		order.lastProgress = now;
 		order.status = Component.translatable("tomsapplicableenergies.status.starting");
@@ -75,6 +78,7 @@ public class OrderManager extends SavedData {
 				o.finishedAt = now;
 				o.status = Component.translatable("tomsapplicableenergies.status.cancelled");
 				setDirty();
+				dev.travelboy.tomsapplicableenergies.compat.kubejs.KubeCompat.orderCancelled(o);
 				return true;
 			}
 		}
@@ -98,7 +102,7 @@ public class OrderManager extends SavedData {
 
 	public void tick(MinecraftServer server) {
 		long now = server.overworld().getGameTime();
-		if (now % 5 == 0)
+		if (now % Config.STORAGE_WATCH_INTERVAL.get() == 0)
 			watchStorages();
 		int interval = Config.REQUEST_INTERVAL.get();
 		for (Iterator<CraftOrder> it = orders.iterator(); it.hasNext();) {
@@ -122,6 +126,7 @@ public class OrderManager extends SavedData {
 			o.finishedAt = now;
 			o.status = Component.translatable("tomsapplicableenergies.status.done");
 			setDirty();
+			dev.travelboy.tomsapplicableenergies.compat.kubejs.KubeCompat.orderFinished(o);
 			net.minecraft.server.level.ServerPlayer owner = server.getPlayerList().getPlayer(o.owner);
 			dev.travelboy.tomsapplicableenergies.book.LogisticsTrigger.fire(owner, "order_done");
 			if (o.steps.size() > 1)

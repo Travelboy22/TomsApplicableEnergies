@@ -38,7 +38,7 @@ public final class ClientEvents {
 				g.renderItem(icon, getX() + 1, getY() + 1);
 			}
 		};
-		b.visible = !ClientState.craftables().isEmpty();
+		b.visible = dev.travelboy.tomsapplicableenergies.ClientConfig.SHOW_ORDERS_BUTTON.get() && !ClientState.craftables().isEmpty();
 		ordersButton = new java.lang.ref.WeakReference<>(b);
 		b.setTooltip(Tooltip.create(Component.translatable("tomsapplicableenergies.orders.button")));
 		event.addListener(b);
@@ -50,7 +50,7 @@ public final class ClientEvents {
 	public static void onScreenRender(ScreenEvent.Render.Pre event) {
 		Button b = ordersButton.get();
 		if (b != null && event.getScreen() instanceof AbstractStorageTerminalScreen<?>)
-			b.visible = !ClientState.craftables().isEmpty();
+			b.visible = dev.travelboy.tomsapplicableenergies.ClientConfig.SHOW_ORDERS_BUTTON.get() && !ClientState.craftables().isEmpty();
 	}
 
 	@SubscribeEvent

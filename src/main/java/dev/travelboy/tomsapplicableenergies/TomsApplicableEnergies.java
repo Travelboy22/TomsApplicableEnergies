@@ -20,6 +20,7 @@ public class TomsApplicableEnergies {
 
 	public TomsApplicableEnergies(IEventBus modBus, ModContainer container) {
 		container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
+		container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
 		modBus.addListener(TomsApplicableEnergies::registerPayloads);
 		dev.travelboy.tomsapplicableenergies.book.LedgerBook.register(modBus);
 		dev.travelboy.tomsapplicableenergies.provider.ProviderContent.register(modBus);

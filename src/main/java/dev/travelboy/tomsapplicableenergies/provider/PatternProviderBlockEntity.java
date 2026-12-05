@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import com.tom.storagemod.block.entity.IInventoryConnector;
 import com.tom.storagemod.inventory.IInventoryAccess;
 
+import dev.travelboy.tomsapplicableenergies.Config;
 import dev.travelboy.tomsapplicableenergies.api.FireResult;
 import dev.travelboy.tomsapplicableenergies.order.OrderManager;
 import dev.travelboy.tomsapplicableenergies.api.RecipeSource;
@@ -55,8 +56,8 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 	private static final String DATA_KEY = "TccPatterns";
 
 	public final Pattern[] patterns = new Pattern[PATTERNS];
-	public boolean pullResults = true;
-	public boolean blocking = false;
+	public boolean pullResults = Config.defaultPull();
+	public boolean blocking = Config.defaultBlocking();
 
 	@Nullable
 	private IInventoryConnector connector;
@@ -88,7 +89,7 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 		}
 		if (ticks++ % 20 == 0 || connector == null)
 			refreshConnector();
-		if (pullResults && ticks % 10 == 0)
+		if (pullResults && ticks % Config.PULL_INTERVAL.get() == 0)
 			pullResults();
 		if (ticks % 20 == 0) {
 			updateModeState();
@@ -227,12 +228,15 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 	// ---------------------------------------------------------------------------------------------- pushing
 
 	FireResult push(Pattern p, int batches) {
+		if (!dev.travelboy.tomsapplicableenergies.compat.kubejs.KubeCompat.patternRun(level, worldPosition, p.mainOutput(),
+			p.mode.name().toLowerCase(java.util.Locale.ROOT), batches))
+			return new FireResult.Broken("script");
 		IInventoryAccess storage = access();
 		if (storage == null)
 			return new FireResult.Broken("storage");
 		BlockPos tpos = targetPos();
 		BlockState target = level.getBlockState(tpos);
-		boolean table = p.mode == Pattern.Mode.CRAFTING && target.is(Blocks.CRAFTING_TABLE);
+		boolean table = p.mode == Pattern.Mode.CRAFTING && Config.craftOnTheSpot() && target.is(CRAFTING_STATIONS);
 		if (target.isAir())
 			return new FireResult.Broken("target");
 
@@ -311,6 +315,10 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 	}
 
 	public static final boolean CREATE = net.neoforged.fml.ModList.get().isLoaded("create");
+
+	/** Blocks a provider with a Crafting pattern crafts at on the spot (data: tags/block/crafting_stations.json). */
+	public static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> CRAFTING_STATIONS = net.minecraft.tags.TagKey.create(
+		net.minecraft.core.registries.Registries.BLOCK, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("tomsapplicableenergies", "crafting_stations"));
 
 	private boolean craftOnTable(Pattern p, IInventoryAccess storage, List<ItemStack> need) {
 		CraftingInput input = p.craftingInput();
@@ -566,8 +574,8 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 			if (i >= 0 && i < PATTERNS)
 				patterns[i].load(e, reg);
 		}
-		pullResults = !t.contains("Pull") || t.getBoolean("Pull");
-		blocking = t.getBoolean("Blocking");
+		pullResults = t.contains("Pull") ? t.getBoolean("Pull") : Config.defaultPull();
+		blocking = t.contains("Blocking") ? t.getBoolean("Blocking") : Config.defaultBlocking();
 	}
 
 	@Override

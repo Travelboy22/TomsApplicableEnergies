@@ -64,6 +64,15 @@ dependencies {
     }
     // Patchouli: needed at runtime for the guide book (a data-only book; no code uses its API)
     localRuntime "maven.modrinth:patchouli:${patchouli_version}"
+    // KubeJS (optional): order and pattern events and a recipe schema for the handbook recipe. Never required at runtime.
+    // -Pkubejs=true puts KubeJS and its libraries in the dev game and test server.
+    compileOnly "maven.modrinth:kubejs:${kubejs_version}"
+    compileOnly "maven.modrinth:rhino:${rhino_version}"
+    if (project.hasProperty('kubejs') && project.kubejs == 'true') {
+        localRuntime "maven.modrinth:kubejs:${kubejs_version}"
+        localRuntime "maven.modrinth:rhino:${rhino_version}"
+        localRuntime "maven.modrinth:better-advanced-tooltips:${bat_version}"
+    }
     // JEI and EMI: optional. Items drag from either onto pattern cells, and their recipes move into a pattern.
     compileOnly "maven.modrinth:jei:${jei_version}"
     compileOnly "maven.modrinth:emi:${emi_version}"

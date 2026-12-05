@@ -204,6 +204,52 @@ public class OrderGameTests {
 		});
 	}
 
+	/**
+	 * KubeJS (only when installed, with the test script {@code kubejs/server_scripts/tae_kubejs_test.js} in the run
+	 * folder): orders of 13 are refused, a pattern making iron bars is held back by patternRun, finished orders are
+	 * counted on a scoreboard, and a recipe is added through the schema.
+	 */
+	@GameTest(template = T, timeoutTicks = 1200)
+	public static void kubeJsEventsAndSchema(GameTestHelper h) {
+		if (!dev.travelboy.tomsapplicableenergies.compat.kubejs.KubeCompat.ACTIVE) {
+			h.succeed();
+			return;
+		}
+		h.assertTrue(h.getLevel().getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("kjs_test", "paper_handbook"))
+			.isPresent(), "the recipe added through the KubeJS schema is missing");
+		Rig rig = Rig.build(h, Blocks.CHEST);
+		rig.provider.pullResults = false;
+		rig.processing(0, Items.COPPER_INGOT, 1, Items.LIGHTNING_ROD, 1);
+		rig.processing(1, Items.IRON_INGOT, 1, Items.IRON_BARS, 1);
+		rig.put(Items.COPPER_INGOT, 2);
+		rig.put(Items.IRON_INGOT, 2);
+		CraftOrder[] rod = new CraftOrder[1], bars = new CraftOrder[1];
+		h.onEachTick(() -> {
+			if (rod[0] == null && rig.seesCraftable(Items.LIGHTNING_ROD)) {
+				OrderManager.PlaceResult r = rig.orders().place(UUID.randomUUID(), "tester", rig.terminalNetworks(), new ItemStack(Items.LIGHTNING_ROD),
+					13, h.getLevel().getGameTime());
+				h.assertTrue(r instanceof OrderManager.PlaceResult.Failed f && f.reason().getString().contains("13"), "the script should refuse 13: " + r);
+				rod[0] = rig.order(Items.LIGHTNING_ROD, 1);
+				bars[0] = rig.order(Items.IRON_BARS, 1);
+			}
+			Container machine = (Container) h.getBlockEntity(MACHINE);
+			for (int i = 0; i < machine.getContainerSize(); i++)
+				if (machine.getItem(i).is(Items.COPPER_INGOT)) {
+					machine.setItem(i, ItemStack.EMPTY);
+					rig.put(Items.LIGHTNING_ROD, 1);
+				}
+		});
+		h.succeedWhen(() -> {
+			h.assertTrue(rod[0] != null && rod[0].state == CraftOrder.State.DONE, "rod order not done");
+			h.assertTrue(bars[0].top().batchesSent == 0 && bars[0].status.getString().contains("script"),
+				"patternRun should hold the iron bars back: " + bars[0].status.getString());
+			var board = h.getLevel().getScoreboard();
+			var obj = board.getObjective("tae_kjs");
+			h.assertTrue(obj != null && board.getOrCreatePlayerScore(net.minecraft.world.scores.ScoreHolder.forNameOnly("finished"), obj).get() >= 1,
+				"orderFinished did not run");
+		});
+	}
+
 	/** The terminal finds the provider over the cable and lists what its patterns make, and nothing else. */
 	@GameTest(template = T, timeoutTicks = 200)
 	public static void terminalListsPatterns(GameTestHelper h) {
