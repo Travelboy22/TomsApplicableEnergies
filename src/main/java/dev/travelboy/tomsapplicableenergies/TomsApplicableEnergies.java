@@ -19,6 +19,7 @@ public class TomsApplicableEnergies {
 	public TomsApplicableEnergies() {
 		IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
 		ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, Config.SPEC);
+		ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
 		Network.register();
 		dev.travelboy.tomsapplicableenergies.book.LedgerBook.register(modBus);
 		dev.travelboy.tomsapplicableenergies.provider.ProviderContent.register(modBus);

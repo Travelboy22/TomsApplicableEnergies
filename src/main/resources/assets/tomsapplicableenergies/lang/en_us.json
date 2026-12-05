@@ -84,5 +84,6 @@
   "tomsapplicableenergies.provider.large.none": "none in front",
   "tomsapplicableenergies.provider.large.not_rect": "not a rectangle",
   "tomsapplicableenergies.provider.transfer.too_big": "This recipe does not fit a pattern",
-  "tomsapplicableenergies.provider.transfer.no_provider": "Open a Pattern Provider first"
+  "tomsapplicableenergies.provider.transfer.no_provider": "Open a Pattern Provider first",
+  "tomsapplicableenergies.status.broken_script": "A server script is holding back the Pattern Provider for %s"
 }

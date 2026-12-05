@@ -34,7 +34,7 @@ public record PatternFill(BlockPos pos, int pattern, CompoundTag data) {
 			return;
 		Pattern p = new Pattern();
 		p.load(e.data);
-		if (p.mode == Pattern.Mode.MECHANICAL && !PatternProviderBlockEntity.CREATE)
+		if (p.mode == Pattern.Mode.MECHANICAL && !dev.travelboy.tomsapplicableenergies.Config.mechanicalPatterns())
 			return;
 		// only the cells and outputs the mode has may be used
 		for (int i = Pattern.cells(p.mode); i < Pattern.INPUTS; i++)

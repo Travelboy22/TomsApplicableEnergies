@@ -90,7 +90,7 @@ public class PatternProviderScreen extends AbstractContainerScreen<PatternProvid
 		Pattern p = pattern();
 		if (p == null)
 			return;
-		int modes = PatternProviderBlockEntity.CREATE ? 3 : 2;
+		int modes = dev.travelboy.tomsapplicableenergies.Config.mechanicalPatterns() ? 3 : 2;
 		send(ProviderEdit.SET_MODE, 0, ItemStack.EMPTY, Math.floorMod(p.mode.ordinal() + step, modes));
 	}
 

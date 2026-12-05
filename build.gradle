@@ -70,6 +70,16 @@ dependencies {
     runtimeOnly "io.github.llamalad7:mixinextras-forge:${mixinextras_version}"
     // Patchouli: needed at runtime for the guide book (a data-only book; no code uses its API)
     modRuntimeOnly "maven.modrinth:patchouli:${patchouli_version}"
+    // KubeJS (optional): order and pattern events and a recipe schema for the handbook recipe. Never required at runtime.
+    // -Pkubejs=true puts KubeJS and its libraries in the dev game and test server.
+    modCompileOnly "maven.modrinth:kubejs:${kubejs_version}"
+    modCompileOnly "maven.modrinth:rhino:${rhino_version}"
+    modCompileOnly "maven.modrinth:architectury-api:${architectury_version}"
+    if (project.hasProperty('kubejs') && project.kubejs == 'true') {
+        modRuntimeOnly "maven.modrinth:kubejs:${kubejs_version}"
+        modRuntimeOnly "maven.modrinth:rhino:${rhino_version}"
+        modRuntimeOnly "maven.modrinth:architectury-api:${architectury_version}"
+    }
     // JEI and EMI: optional. Items drag from either onto pattern cells, and their recipes move into a pattern.
     modCompileOnly "maven.modrinth:jei:${jei_version}"
     modCompileOnly "maven.modrinth:emi:${emi_version}"

@@ -1,0 +1,1 @@
+dev.travelboy.tomsapplicableenergies.compat.kubejs.TaeKubePlugin
