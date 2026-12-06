@@ -199,7 +199,14 @@ public class Pattern {
 	}
 
 	/** Crafting containers need a menu to tell about changes; the grids here are never changed. */
-	private static final AbstractContainerMenu NO_MENU = new AbstractContainerMenu(null, -1) {
+	private static final AbstractContainerMenu NO_MENU = new NoMenu();
+
+	/** A named class rather than an anonymous one: an anonymous subclass of this Minecraft class failed on a clean build. */
+	private static final class NoMenu extends AbstractContainerMenu {
+		NoMenu() {
+			super(null, -1);
+		}
+
 		@Override
 		public ItemStack quickMoveStack(Player player, int index) {
 			return ItemStack.EMPTY;
@@ -209,7 +216,7 @@ public class Pattern {
 		public boolean stillValid(Player player) {
 			return false;
 		}
-	};
+	}
 
 	public Optional<CraftingRecipe> findCraftingRecipe(Level level) {
 		return level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, craftingInput(), level);
