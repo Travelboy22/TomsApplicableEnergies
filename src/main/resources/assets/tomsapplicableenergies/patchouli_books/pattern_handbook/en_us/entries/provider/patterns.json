@@ -58,7 +58,7 @@
       ],
       "title": "The large editor",
       "border": true,
-      "text": "Hold an item and paint it into the cells; the size of the crafter grid in front is shown."
+      "text": "Hold an item and paint it into the cells. The crafter grid's size is shown."
     },
     {
       "type": "patchouli:text",

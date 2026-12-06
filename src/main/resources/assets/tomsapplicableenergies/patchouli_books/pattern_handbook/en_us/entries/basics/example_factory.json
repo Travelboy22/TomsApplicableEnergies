@@ -24,7 +24,7 @@
       ],
       "title": "Table and crafters",
       "border": true,
-      "text": "Front: a provider on a crafting table crafts on the spot. Back: a provider beside a 3x3 crafter grid."
+      "text": "Front: a provider crafting on the spot. Back: one beside a 3x3 crafter grid."
     },
     {
       "type": "patchouli:image",
@@ -33,7 +33,7 @@
       ],
       "title": "Mixer",
       "border": true,
-      "text": "Pull off: the basin pours the alloy into the chute beside it, down into an Inventory Interface."
+      "text": "Pull off: the basin pours the alloy into a chute down to an Inventory Interface."
     },
     {
       "type": "patchouli:image",

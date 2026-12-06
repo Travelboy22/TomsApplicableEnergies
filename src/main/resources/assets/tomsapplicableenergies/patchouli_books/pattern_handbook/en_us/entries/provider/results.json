@@ -15,7 +15,7 @@
       ],
       "title": "Back through an interface",
       "border": true,
-      "text": "Pull is off here. The chute beside the basin drops the alloy into an Inventory Interface."
+      "text": "Pull is off: a chute by the basin drops the alloy into an Inventory Interface."
     },
     {
       "type": "patchouli:text",
