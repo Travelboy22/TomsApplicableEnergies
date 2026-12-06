@@ -14,7 +14,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Which blocks a provider crafts at on the spot is a block tag, $(4)tomsapplicableenergies:crafting_stations$(). By default it holds the crafting table.$(br2)In $(4)tomsapplicableenergies-client.toml$() each player can hide the craftable items or the Orders button in terminals."
+      "text": "Which blocks a provider crafts at on the spot is a block tag, $(4)tomsapplicableenergies:crafting_stations$(). By default it holds the crafting table; tables built on it, such as TerraFirmaCraft's workbenches, always count.$(br2)In $(4)tomsapplicableenergies-client.toml$() each player can hide the craftable items or the Orders button in terminals."
     }
   ],
   "advancement": "tomsapplicableenergies:sub_components"

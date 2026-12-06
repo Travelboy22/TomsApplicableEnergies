@@ -236,7 +236,7 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 			return new FireResult.Broken("storage");
 		BlockPos tpos = targetPos();
 		BlockState target = level.getBlockState(tpos);
-		boolean table = p.mode == Pattern.Mode.CRAFTING && Config.craftOnTheSpot() && target.is(CRAFTING_STATIONS);
+		boolean table = p.mode == Pattern.Mode.CRAFTING && Config.craftOnTheSpot() && isCraftingStation(target);
 		if (target.isAir())
 			return new FireResult.Broken("target");
 
@@ -319,6 +319,14 @@ public class PatternProviderBlockEntity extends BlockEntity implements MenuProvi
 	/** Blocks a provider with a Crafting pattern crafts at on the spot (data: tags/block/crafting_stations.json). */
 	public static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> CRAFTING_STATIONS = net.minecraft.tags.TagKey.create(
 		net.minecraft.core.registries.Registries.BLOCK, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("tomsapplicableenergies", "crafting_stations"));
+
+	/**
+	 * Whether a provider crafts on the spot when facing this block: anything in the tag, or any block built on the
+	 * vanilla crafting table (TerraFirmaCraft's workbenches and similar tables from other mods extend it).
+	 */
+	public static boolean isCraftingStation(BlockState state) {
+		return state.is(CRAFTING_STATIONS) || state.getBlock() instanceof net.minecraft.world.level.block.CraftingTableBlock;
+	}
 
 	private boolean craftOnTable(Pattern p, IInventoryAccess storage, List<ItemStack> need) {
 		CraftingInput input = p.craftingInput();

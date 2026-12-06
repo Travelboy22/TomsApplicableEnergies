@@ -17,7 +17,7 @@ Everything your providers can make shows up in Tom's Storage and Crafting Termin
 - A Tom's storage block that holds **9 patterns** and fills the machine it faces straight from storage, over the cables.
 - The **arrows** on its sides point at that machine; the face touching the machine looks like Tom's Inventory Interface.
 - Its **back** shows what its patterns do: a cog for processing, a grid for crafting, both, or an empty frame.
-- Facing a **crafting table** (any block in `tomsapplicableenergies:crafting_stations`) a Crafting pattern crafts on the spot.
+- Facing a **crafting table** (any block in `tomsapplicableenergies:crafting_stations`, or any block built on the vanilla crafting table, such as TerraFirmaCraft's workbenches) a Crafting pattern crafts on the spot.
 - **Pull** takes finished items back out of the machine. **Block** waits until the machine has used up the last batch before the next one.
 - Patterns stay on the item when the block is broken.
 - Recipe: planks, Inventory Cables, Inventory Interfaces and a crafting table (see `data/tomsapplicableenergies/recipe/pattern_provider.json`).
@@ -70,7 +70,7 @@ The *Pattern Handbook* (Patchouli) explains the provider and Tom's Simple Storag
 
 | File | What it is |
 |---|---|
-| `data/tomsapplicableenergies/tags/block/crafting_stations.json` | Block tag: blocks a provider crafts at on the spot. Default: `minecraft:crafting_table`. |
+| `data/tomsapplicableenergies/tags/block/crafting_stations.json` | Block tag: blocks a provider crafts at on the spot. Default: `minecraft:crafting_table` and, if present, `#c:player_workstations/crafting_tables`. Blocks that extend the vanilla crafting table always count. |
 | `data/tomsapplicableenergies/tags/item/guide_catalysts.json` | Item tag: items that craft the Pattern Handbook with a Book and stay in the grid. |
 | `data/tomsapplicableenergies/recipe/pattern_provider.json` | The provider recipe. |
 | `data/tomsapplicableenergies/recipe/pattern_handbook.json` | The handbook recipe, type `tomsapplicableenergies:crafting_shapeless_keep_catalyst` (`ingredients`, `catalyst`, `result`). |
