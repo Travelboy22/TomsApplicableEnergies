@@ -97,13 +97,16 @@ public class OrdersScreen extends Screen implements IDataReceiver {
 			TomsGui.slot(g, left + 9, y + 4);
 			g.renderItem(o.item(), left + 9, y + 4);
 			Component name = Component.literal(o.amount() + " x ").append(o.item().getHoverName());
-			g.drawString(font, trim(name, W - 100), left + 30, y + 2, TomsGui.TEXT, false);
+			String progress = o.delivered() + "/" + o.amount();
+			int progressX = left + W - 30 - font.width(progress);
+			// the bar sits just left of the count, however wide it is, and the name stops short of the bar
+			int barX = progressX - 30;
+			g.drawString(font, trim(name, barX - 4 - (left + 30)), left + 30, y + 2, TomsGui.TEXT, false);
 			int color = o.state() == 1 ? TomsGui.TEXT_GREEN : o.state() == 2 ? 0xFF707070 : TomsGui.TEXT_GOLD;
 			g.drawString(font, trim(o.status(), W - 62), left + 30, y + 13, color, false);
-			String progress = o.delivered() + "/" + o.amount();
-			g.drawString(font, progress, left + W - 30 - font.width(progress), y + 2, TomsGui.TEXT, false);
+			g.drawString(font, progress, progressX, y + 2, TomsGui.TEXT, false);
 			float done = o.delivered() / (float) Math.max(1, o.amount());
-			TomsGui.bar(g, left + W - 82, y + 5, 26, done, o.state() == 1 ? 0xFF5FB33A : 0xFFC08A2A);
+			TomsGui.bar(g, barX, y + 5, 26, done, o.state() == 1 ? 0xFF5FB33A : 0xFFC08A2A);
 			if (i < ROWS - 1)
 				g.fill(left + 7, y + ROW - 2, left + W - 7, y + ROW - 1, 0xFFA0A0A0);
 			if (mouseX >= left + 30 && mouseX < left + W - 30 && mouseY >= y && mouseY < y + ROW - 2) {

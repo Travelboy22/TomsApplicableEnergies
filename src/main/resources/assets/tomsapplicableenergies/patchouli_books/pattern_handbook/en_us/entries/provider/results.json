@@ -13,9 +13,9 @@
       "images": [
         "tomsapplicableenergies:textures/gui/book/tae_mixer.png"
       ],
-      "title": "Back through a cable connector",
+      "title": "Back through a connector",
       "border": true,
-      "text": "Pull is off here. The chute beside the basin drops the alloy into an Inventory Cable Connector."
+      "text": "Pull is off: a chute by the basin drops the alloy into a cable connector."
     },
     {
       "type": "patchouli:text",
