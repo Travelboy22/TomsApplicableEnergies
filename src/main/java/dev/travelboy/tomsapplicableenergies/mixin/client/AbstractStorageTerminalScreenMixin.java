@@ -12,6 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.llamalad7.mixinextras.injector.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import com.tom.storagemod.gui.AbstractStorageTerminalScreen;
 import com.tom.storagemod.gui.StorageTerminalMenu;
@@ -104,6 +106,19 @@ public abstract class AbstractStorageTerminalScreenMixin implements TerminalScre
 		target = "Lcom/tom/storagemod/gui/AbstractStorageTerminalScreen;drawStackSize(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;JII)V"))
 	private boolean tae$hideZeroForCraftables(AbstractStorageTerminalScreen<?> self, GuiGraphics g, Font font, long size, int x, int y, GuiGraphics g2, SlotStorage slot) {
 		return !(size == 0 && slot.stack != null && ClientState.isCraftable(slot.stack.getStack()));
+	}
+
+	/**
+	 * The terminal's tooltip uses the stored stack with its stored count; a craftable entry has none stored, and on
+	 * 1.20.1 a stack of 0 is empty, so the tooltip read "Air". Show the item itself instead.
+	 */
+	@WrapOperation(method = "render", remap = true, at = @At(value = "INVOKE", remap = false,
+		target = "Lcom/tom/storagemod/util/StoredItemStack;getActualStack()Lnet/minecraft/world/item/ItemStack;"))
+	private ItemStack tae$craftableTooltipStack(StoredItemStack stored, Operation<ItemStack> original) {
+		ItemStack actual = original.call(stored);
+		if (actual.isEmpty() && stored.getQuantity() == 0 && ClientState.isCraftable(stored.getStack()))
+			return stored.getStack().copyWithCount(1);
+		return actual;
 	}
 
 	@Inject(method = "drawSlot", at = @At("RETURN"))

@@ -1,3 +1,9 @@
+# Tom's Applicable Energies 1.0.1 (Minecraft 1.20.1 Forge)
+
+## Fixed
+
+- **Craftable items' tooltip read "Air" in the terminal.** Tom's Simple Storage 1.20.1 shows a terminal entry's tooltip with its stored count, and a craftable item with none stored is an empty stack on 1.20.1. The tooltip now names the item and shows the "Craftable: click to order" hint. 1.21.1 was not affected.
+
 # Tom's Applicable Energies 1.0.0 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
 
 First release.
